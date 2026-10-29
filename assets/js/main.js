@@ -158,7 +158,7 @@
   }
 
   /* ---------- модальные окна ---------- */
-  const modal = $('#modal'), cm = $('#cmodal');
+  const modal = $('#modal'), cm = $('#cmodal'), gv = $('#gallery-viewer');
   let lastFocus = null;
   const open = m => { lastFocus = document.activeElement; m.classList.add('open'); document.body.classList.add('lock'); setTimeout(() => ($('.x', m) || m).focus(), 50); };
   const close = m => { if (!m.classList.contains('open')) return; $$('.sel.open .sel-btn', m).forEach(b => b.click()); m.classList.remove('open'); if (!$('.modal.open')) document.body.classList.remove('lock'); lastFocus && lastFocus.focus && lastFocus.focus(); };
@@ -175,8 +175,42 @@
     open(cm);
     const sc = $('.cm-scroll', cm); if (sc) sc.scrollTop = 0;
   };
+  const galleryItems = $$('.gal-item');
+  let galleryIndex = 0, galleryFocus = null;
+  const showGalleryImage = () => {
+    const source = galleryItems[galleryIndex]?.querySelector('img');
+    if (!source) return;
+    $('#gv-image').src = source.currentSrc || source.src;
+    $('#gv-image').alt = source.alt;
+    $('#gv-caption').textContent = source.alt;
+    $('#gv-count').textContent = `${galleryIndex + 1} / ${galleryItems.length}`;
+  };
+  const openGallery = index => {
+    if (!galleryItems.length) return;
+    galleryFocus = document.activeElement;
+    galleryIndex = index;
+    showGalleryImage();
+    gv.hidden = false;
+    document.body.classList.add('lock');
+    $('[data-gallery-close]', gv).focus();
+  };
+  const closeGallery = () => {
+    if (gv.hidden) return;
+    gv.hidden = true;
+    if (!$('.modal.open') && !mnav.classList.contains('open')) document.body.classList.remove('lock');
+    galleryFocus?.focus?.();
+  };
+  const moveGallery = direction => {
+    galleryIndex = (galleryIndex + direction + galleryItems.length) % galleryItems.length;
+    showGalleryImage();
+  };
 
   document.addEventListener('click', e => {
+    const galleryItem = e.target.closest('[data-gallery-item]');
+    if (galleryItem) { openGallery(+galleryItem.dataset.galleryItem); return; }
+    if (e.target.closest('[data-gallery-close]') || e.target === gv) { closeGallery(); return; }
+    if (e.target.closest('[data-gallery-prev]')) { moveGallery(-1); return; }
+    if (e.target.closest('[data-gallery-next]')) { moveGallery(1); return; }
     const b = e.target.closest('[data-book]');
     if (b) { e.preventDefault(); openBook(b.dataset.book); return; }
     if (e.target.closest('[data-close]') || e.target === modal) { close(modal); return; }
@@ -185,13 +219,18 @@
     if (co && co.classList.contains('co')) openCoach(co);
   });
   addEventListener('keydown', e => {
+    if (!gv.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); closeGallery(); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); moveGallery(-1); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); moveGallery(1); return; }
+    }
     // Escape сначала закрывает открытый выпадающий список, и только потом — окно
     if (e.key === 'Escape' && $('.sel.open')) { $('.sel.open .sel-btn').click(); return; }
     if (e.key === 'Escape') { close(modal); close(cm); if (mnav.classList.contains('open')) setMenu(false); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.co[data-coach]')) { e.preventDefault(); openCoach(e.target); }
     // удерживаем фокус внутри открытого окна
     if (e.key === 'Tab') {
-      const m = $('.modal.open') || (mnav.classList.contains('open') ? mnav : null);
+      const m = !gv.hidden ? gv : $('.modal.open') || (mnav.classList.contains('open') ? mnav : null);
       if (!m) return;
       const f = $$('a[href],button:not([disabled]),input,select,textarea', m).filter(x => x.offsetParent !== null && x.tabIndex !== -1);
       if (!f.length) return;

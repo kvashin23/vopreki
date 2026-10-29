@@ -143,6 +143,13 @@ ${body}
     <div class="cm-slot"></div>
   </div>
 </div>
+<div class="gallery-viewer" id="gallery-viewer" role="dialog" aria-modal="true" aria-label="Просмотр фотографий" hidden>
+ <button class="gv-close" type="button" data-gallery-close aria-label="Закрыть">✕</button>
+ <button class="gv-arrow gv-prev" type="button" data-gallery-prev aria-label="Предыдущее фото">‹</button>
+ <figure class="gv-figure"><img id="gv-image" alt=""><figcaption id="gv-caption"></figcaption></figure>
+ <div class="gv-count" id="gv-count" aria-live="polite"></div>
+ <button class="gv-arrow gv-next" type="button" data-gallery-next aria-label="Следующее фото">›</button>
+</div>
 <button class="totop" id="totop" type="button" aria-label="Наверх">${AR}</button>
 
 <script src="${R}assets/js/main.js" data-metrika="${SITE.metrika || ''}" defer></script>
@@ -368,7 +375,7 @@ function directionPage(k) {
 <section class="sec" id="adv"><div class="wrap">
  ${secHead('Почему у нас', 'Преимущества', `<p class="mute rv d2" style="max-width:440px">${d.about}</p>`)}
  <div class="padv">${d.adv.map(([ic, t, p, hot], i) => `<div class="adv-i${hot && k === 'padel' ? ' hot' : ''} rv d${i % 4}">${ico(ic)}<div><h3 class="h4t">${t}</h3><p>${p}</p></div></div>`).join('')}</div>
- <div class="gal" style="margin-top:var(--gap)">${d.gal.map((g, i) => `<div class="rv"><img src="${img(g)}" alt="${d.name} в академии «Вопреки» — фото ${i + 1}" loading="lazy"></div>`).join('')}</div>
+ <div class="gal" style="margin-top:var(--gap)" aria-label="Фотогалерея: ${d.name}">${d.gal.map((g, i) => `<button class="gal-item rv" type="button" data-gallery-item="${i}" aria-label="Открыть фото ${i + 1} из ${d.gal.length}"><img src="${img(g)}" alt="${d.name} в академии «Вопреки» — фото ${i + 1}" loading="lazy"></button>`).join('')}</div>
 </div></section>
 ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="levels"') : ''}
 <section class="sec" id="sched" style="background:var(--g1)"><div class="wrap">
