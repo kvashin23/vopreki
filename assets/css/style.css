@@ -339,6 +339,11 @@ footer a:hover{color:#fff}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
 @media(max-width:1024px){.sch{grid-template-columns:1fr;gap:8px}.sch-d{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:flex-start}.sch-d>b{width:100%}.ev{flex:1 1 200px}}
 .note{margin-top:18px;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center}
+  .dir-socials{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .dir-socials a{display:flex;flex-direction:column;gap:3px;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;transition:border-color .2s,background .2s}
+  .dir-socials a:hover{border-color:var(--line);background:rgba(255,255,255,.04)}
+  .dir-socials small{color:var(--mute);font-size:11px}
+  .dir-socials b{font-size:14px;font-weight:600}
 
 /* price cards */
 .pcards{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
@@ -400,6 +405,7 @@ footer a:hover{color:#fff}
 .gal{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;grid-auto-rows:220px}
 .gal div{border-radius:18px;overflow:hidden;background:#111}
 .gal div:nth-child(1){grid-column:span 6;grid-row:span 2}.gal div:nth-child(2),.gal div:nth-child(3){grid-column:span 3}.gal div:nth-child(4){grid-column:span 6}
+.gal div:nth-child(n+5){grid-column:span 4}
 .gal img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
 .gal div:hover img{transform:scale(1.05)}
 @media(max-width:640px){.gal{grid-auto-rows:180px}.gal div{grid-column:span 12!important;grid-row:auto!important}}

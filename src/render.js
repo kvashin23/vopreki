@@ -241,11 +241,11 @@ function home() {
    <div class="c6 t12">
      <span class="eyebrow rv" style="color:#fff">Главная новинка сезона</span>
      <h2 class="h h2 rv d1" style="margin-top:20px">Падел<br><span class="outline">растёт</span><br>вместе с вами</h2>
-     <p class="lead rv d2" style="margin-top:22px;max-width:520px">Два корта уже открыты, третий — крытый — в стройке. Тренеры по паделу, пушка для мячей и турниры три раза в неделю.</p>
+     <p class="lead rv d2" style="margin-top:22px;max-width:520px">Открытые корты и крытый тёплый корт, тренеры по паделу, пушка для мячей и турниры три раза в неделю.</p>
      <div class="courts rv d3" aria-hidden="true">
        <div class="court"><span class="num">01</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="ball"></span><span class="lbl"><span>Открыт</span><span class="dot"></span></span></div>
        <div class="court"><span class="num">02</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="ball" style="animation-delay:-1.3s"></span><span class="lbl"><span>Открыт</span><span class="dot"></span></span></div>
-       <div class="court build"><span class="roof"></span><span class="num">03</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="lbl"><span>Крытый</span><span style="color:var(--lime)">строится</span></span></div>
+       <div class="court"><span class="roof"></span><span class="num">03</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="lbl"><span>Крытый</span><span class="dot"></span></span></div>
      </div>
    </div>
    <div class="c6 t12" style="display:flex;flex-direction:column;justify-content:flex-end">
@@ -253,7 +253,7 @@ function home() {
        <div class="pf rv">${ico('coach')}<div><h3 class="h4t">Лицензированные тренеры</h3><p>Обучались в Москве у специалистов из Испании</p></div></div>
        <div class="pf rv d1">${ico('cannon')}<div><h3 class="h4t">Пушка для мячей</h3><p>Сотни повторений удара за час</p></div></div>
        <div class="pf rv d2">${ico('glass')}<div><h3 class="h4t">Стеклянные стены</h3><p>Игра от стен — уникальная динамика</p></div></div>
-       <div class="pf rv d3">${ico('crane')}<div><h3 class="h4t">3-й корт — крытый</h3><p>Скоро — падел круглый год</p></div></div>
+       <div class="pf rv d3">${ico('crane')}<div><h3 class="h4t">Крытый тёплый корт</h3><p>Комфортная игра круглый год</p></div></div>
      </div>
      <div class="rv" style="margin-top:28px"><div class="h h4">Турниры каждую неделю</div>${weekStrip()}${nextBox()}</div>
      <div class="row rv" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><button class="btn btn-p" type="button" data-book="Падел">Забронировать корт ${AR}</button><a class="btn btn-o" href="${u('padel/')}">О паделе</a></div>
@@ -312,8 +312,8 @@ ${contactsSection()}`;
 function schedule(k) {
   const d = D[k], s = d.sched;
   if (s.type === 'padel') {
-    return `<div class="sch">${DAYS.map((day, i) => `<div class="sch-d" data-day="${i}"><b>${day}</b>${T.includes(i) ? '<div class="ev t"><strong>Турнир</strong><span>Падел · запись у администратора</span></div>' : ''}<span class="sch-free">Корты и тренировки — по записи</span></div>`).join('')}</div>
-<div class="note">${ico('cal')}<span>Время старта турниров и свободные слоты на корты — у администратора: <a href="${SITE.phoneHref}" style="color:#fff;font-weight:700">${SITE.phone}</a></span></div>`;
+    return `<div class="sch">${DAYS.map((day, i) => `<div class="sch-d" data-day="${i}"><b>${day}</b>${T.includes(i) ? '<div class="ev t"><strong>Турнир</strong><span>Падел</span></div>' : ''}<span class="sch-free">Корты и тренировки — по записи</span></div>`).join('')}</div>
+<div class="note">${ico('cal')}<span>Подробности о турнирах и запись — в <a href="https://t.me/padelvopreki" target="_blank" rel="noopener" style="color:#fff;font-weight:700">Telegram-канале @padelvopreki</a>.</span></div>`;
   }
   if (s.type === 'request') {
     return `<div class="pc hl req">${ico('cal')}<div style="flex:1;min-width:240px"><h3 class="h4t">Подберём удобное время</h3><p class="mute" style="margin-top:6px">Расписание групп и персональных тренировок формируется под набор. Оставьте заявку — администратор предложит свободные слоты.</p></div><button class="btn btn-p" type="button" data-book="${d.name}">Узнать расписание ${AR}</button></div>`;
@@ -333,16 +333,14 @@ function levels() {
 }
 
 function coachCard(c, dirName, i) {
-  const b = BIO[c.n];
+  const b = c.bio === false ? null : BIO[c.n];
   const photo = c.ph ? `<div class="ph">${BEAR}</div>` : `<img src="${img(c.i)}" alt="${attr(c.n)}" loading="lazy">`;
   const [first, ...last] = c.n.split(' ');
   const bio = `<div class="cm-im">${b ? `<img src="${img(b.i)}" alt="${attr(c.n)}">` : `<div class="ph">${BEAR}</div>`}</div>
 <div class="cm-scroll">
  <div class="cm-role">${c.r} · ${dirName}</div>
- <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>
- ${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}
- ${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}
- ${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map(p => `<p>${p}</p>`).join('')}</div>`).join('') : '<div class="cm-s"><p class="mute">Описание опыта и достижений тренера скоро появится.</p></div>'}
+ <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}
+${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map(p => `<p>${p}</p>`).join('')}</div>`).join('') : '<div class="cm-s"><p class="mute">Описание опыта и достижений тренера скоро появится.</p></div>'}
  <button class="btn btn-p" type="button" data-book="${attr(dirName)}">Записаться к тренеру ${AR}</button>
 </div>`;
   return `<div class="co rv d${i % 4}" role="button" tabindex="0" data-coach aria-label="${attr(c.n)} — подробнее о тренере"><span class="co-more">Подробнее +</span>${photo}<div class="c"><div class="role">${c.r}</div><h3 class="co-n">${c.n}</h3>${c.note ? `<p class="co-note">${c.note}</p>` : ''}</div><span class="bord"></span><template>${bio}</template></div>`;
@@ -358,7 +356,7 @@ function directionPage(k) {
   <div class="c8 t12">
    <div class="facts">${d.facts.map(chip).join('')}</div>
    <p class="lead">${d.lead}</p>
-   <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-p" type="button" data-book="${d.name}">${k === 'padel' ? 'Забронировать корт' : 'Записаться'} ${AR}</button><a class="btn btn-o" href="#sched">Расписание</a></div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-p" type="button" data-book="${d.name}">${k === 'padel' ? 'Забронировать корт' : 'Записаться'} ${AR}</button><a class="btn btn-o" href="#sched">Расписание</a></div>${d.socials ? `<div class="dir-socials">${d.socials.map(([label, name, href]) => `<a href="${href}" target="_blank" rel="noopener"><small>${label}</small><b>${name}</b></a>`).join('')}</div><p class="meta-note">${SITE.metaNote}</p>` : ''}
   </div>
   <div class="c4 t12 side">${d.kpi.map(([b, s]) => `<div class="kpi"><b>${b}</b><small>${s}</small></div>`).join('')}</div>
  </div></div>
