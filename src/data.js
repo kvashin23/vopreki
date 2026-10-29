@@ -88,7 +88,7 @@ export const I={
 const padelNote=v=>`Лицензированный тренер по паделу. ${v} обучение в Москве у специалистов из Испании.`;
 
 export const D={
- padel:{name:'Падел',title:['Падел','Вопреки'],img:'2026/10/padel/club-night.jpg',gal:['2026/10/padel/courts.jpg','2026/10/padel/training.jpg','2026/10/padel/coach-practice.jpg','2026/10/padel/tournament.jpg','2026/10/padel/family.jpg','2026/10/padel/outdoor-court.jpg','2026/10/padel/winners.jpg','2026/10/padel/club-night.jpg'],
+ padel:{name:'Падел',title:['Падел','Вопреки'],img:'2026/10/padel/courts-hero.jpg',gal:['2026/10/padel/courts.jpg','2026/10/padel/training.jpg','2026/10/padel/coach-practice.jpg','2026/10/padel/tournament.jpg','2026/10/padel/family.jpg','2026/10/padel/outdoor-court.jpg','2026/10/padel/winners.jpg','2026/10/padel/club-night.jpg'],
   lead:'Самый быстрорастущий вид спорта в мире — теперь в Краснодаре. Играйте на открытых кортах и на крытом тёплом корте круглый год.',
   facts:[['dot','2 открытых + крытый корт'],['','Крытый тёплый корт'],['','Турниры Вт · Чт · Сб']],
   kpi:[['Крытый','тёплый корт для игры круглый год'],['3×','турнира каждую неделю']],
