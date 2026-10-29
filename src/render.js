@@ -203,7 +203,7 @@ function home() {
   const body = `
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Главные новости академии">
  ${SLIDES.map((s, i) => `<div class="slide${i ? '' : ' on'}" data-i="${i}"${i ? ' aria-hidden="true"' : ''}>
-   <div class="bg" style="background-image:url('${img(s.img)}')"></div>
+   <div class="bg" style="background-image:url('${img(s.img)}');background-position:${s.pos || 'center'}"></div>
    <div class="wrap in">
      <div class="tags fade">${s.tags.map(chip).join('')}</div>
      <${i ? 'p' : 'h1'} class="h h1 fit" style="--n:${SLN}">${s.h.map((t, j) => `<span><i class="${j === 1 ? 'gtext' : ''}">${t}</i></span>`).join('')}</${i ? 'p' : 'h1'}>
@@ -334,17 +334,18 @@ function levels() {
 
 function coachCard(c, dirName, i) {
   const b = c.bio === false ? null : BIO[c.n];
+  const cropStyle = `--coach-zoom:${c.zoom ?? 1.04};--coach-pos:${c.pos ?? '50% 26%'}`;
   const photo = c.ph ? `<div class="ph">${BEAR}</div>` : `<img src="${img(c.i)}" alt="${attr(c.n)}" loading="lazy">`;
-  const modalPhoto = b?.i || c.i;
+  const modalPhoto = c.i || b?.i;
   const [first, ...last] = c.n.split(' ');
-  const bio = `<div class="cm-im">${modalPhoto ? `<img src="${img(modalPhoto)}" alt="${attr(c.n)}">` : `<div class="ph">${BEAR}</div>`}</div>
+  const bio = `<div class="cm-im" style="${cropStyle}">${modalPhoto ? `<img src="${img(modalPhoto)}" alt="${attr(c.n)}">` : `<div class="ph">${BEAR}</div>`}</div>
 <div class="cm-scroll">
  <div class="cm-role">${c.r} · ${dirName}</div>
  <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}
 ${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map(p => `<p>${p}</p>`).join('')}</div>`).join('') : '<div class="cm-s"><p class="mute">Описание опыта и достижений тренера скоро появится.</p></div>'}
  <button class="btn btn-p" type="button" data-book="${attr(dirName)}">Записаться к тренеру ${AR}</button>
 </div>`;
-  return `<div class="co rv d${i % 4}" role="button" tabindex="0" data-coach aria-label="${attr(c.n)} — подробнее о тренере"><span class="co-more">Подробнее +</span>${photo}<div class="c"><div class="role">${c.r}</div><h3 class="co-n">${c.n}</h3>${c.note ? `<p class="co-note">${c.note}</p>` : ''}</div><span class="bord"></span><template>${bio}</template></div>`;
+  return `<div class="co rv d${i % 4}" role="button" tabindex="0" data-coach style="${cropStyle}" aria-label="${attr(c.n)} — подробнее о тренере"><span class="co-more">Подробнее +</span>${photo}<div class="c"><div class="role">${c.r}</div><h3 class="co-n">${c.n}</h3>${c.note ? `<p class="co-note">${c.note}</p>` : ''}</div><span class="bord"></span><template>${bio}</template></div>`;
 }
 
 function directionPage(k) {
