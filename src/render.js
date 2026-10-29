@@ -335,8 +335,9 @@ function levels() {
 function coachCard(c, dirName, i) {
   const b = c.bio === false ? null : BIO[c.n];
   const photo = c.ph ? `<div class="ph">${BEAR}</div>` : `<img src="${img(c.i)}" alt="${attr(c.n)}" loading="lazy">`;
+  const modalPhoto = b?.i || c.i;
   const [first, ...last] = c.n.split(' ');
-  const bio = `<div class="cm-im">${b ? `<img src="${img(b.i)}" alt="${attr(c.n)}">` : `<div class="ph">${BEAR}</div>`}</div>
+  const bio = `<div class="cm-im">${modalPhoto ? `<img src="${img(modalPhoto)}" alt="${attr(c.n)}">` : `<div class="ph">${BEAR}</div>`}</div>
 <div class="cm-scroll">
  <div class="cm-role">${c.r} · ${dirName}</div>
  <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}
