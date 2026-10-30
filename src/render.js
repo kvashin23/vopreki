@@ -11,7 +11,6 @@ const LEGAL_HTML = { privacy: privacyDoc, consent: consentDoc, 'ads-consent': ad
 /* ---------- константы и помощники ---------- */
 const DIRS = ['padel', 'football', 'tennis', 'swim', 'gym'];
 const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-const PGN = 14; // ширина «подгонки» заголовков страниц, в символах
 const SLN = Math.max(...SLIDES.flatMap(s => s.h.map(t => t.length)));
 
 const ABS = /^https?:/.test(SITE.uploads);
@@ -31,7 +30,7 @@ const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 const ico = (k, extra = '') => `<span class="ico"${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg></span>`;
 const chip = ([d, t]) => `<span class="chip">${d ? '<span class="dot"></span>' : ''}${t}</span>`;
 // --n: ширина строки в символах для подгонки; длинные слова с широкими буквами (Ф, Щ, Ы) получают запас
-const hTitle = (arr, tag = 'h1') => `<${tag} class="h h1 fit" style="--n:${Math.max(PGN, Math.max(...arr.map(t => t.length)) + 1.5)}">${arr.map((t, i) => `<span${i === 1 ? ' class="gtext"' : ''} style="display:block">${t}</span>`).join('')}</${tag}>`;
+const hTitle = (arr, tag = 'h1') => `<${tag} class="h h1 fit" style="--n:${Math.max(...arr.map(t => t.length)) + 1.5}">${arr.map((t, i) => `<span${i === 1 ? ' class="gtext"' : ''} style="display:block">${t}</span>`).join(' ')}</${tag}>`;
 const secHead = (eyebrow, title, extra = '') => `<div class="sec-head"><div><span class="eyebrow rv">${eyebrow}</span><h2 class="h h2 rv d1" style="margin-top:18px">${title}</h2></div>${extra}</div>`;
 
 /* Ссылки: все относительные, чтобы сайт работал и в корне домена, и в подпапке */
@@ -86,7 +85,6 @@ ${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ''}</head
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891d0"/><stop offset="1" stop-color="#ee3c96"/></linearGradient></defs></svg>
-<div class="cursor" id="cursor" aria-hidden="true"></div>
 
 <header class="hdr" id="hdr">
   <div class="wrap">
@@ -125,15 +123,15 @@ ${body}
 </footer>
 
 <div class="cookie" id="cookie" role="region" aria-label="Уведомление о cookie" hidden>
-  <p>Мы используем cookie для улучшения работы сайта. Продолжая пользоваться сайтом, вы соглашаетесь на обработку файлов cookies и пользовательских данных в соответствии с <a href="${u('privacy/')}">политикой обработки персональных данных</a>.</p>
-  <div class="cookie-b"><button class="btn btn-w btn-sm" type="button" data-cookie="all">Принять</button><button class="btn btn-o btn-sm" type="button" data-cookie="necessary">Только необходимые</button></div>
+  <p>Используем необходимые cookie для работы сайта. С вашего разрешения подключим Яндекс.Метрику, чтобы понимать, как вы пользуетесь сайтом. Подробнее — в <a href="${u('privacy/')}">политике обработки персональных данных</a>.</p>
+  <div class="cookie-b"><button class="btn btn-w btn-sm" type="button" data-cookie="all">Разрешить аналитику</button><button class="btn btn-o btn-sm" type="button" data-cookie="necessary">Только необходимые</button></div>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="box">
     <button class="x" type="button" data-close aria-label="Закрыть">✕</button>
-    <div class="h h3" id="mt">Записаться на тренировку</div>
-    <p>Оставьте контакты — администратор перезвонит, подберёт группу и время.</p>
+    <h2 class="h h3" id="mt">Запись в академию</h2>
+    <p>${SITE.formEndpoint ? 'Оставьте контакты — поможем выбрать занятие и время.' : 'Подготовьте письмо администратору или позвоните нам, чтобы уточнить время и записаться.'}</p>
     ${form('Отправить заявку', 'm')}
   </div>
 </div>
@@ -161,16 +159,20 @@ ${body}
 /* ---------- форма записи (одна разметка для модального окна и блока контактов) ---------- */
 function form(btn, id) {
   return `<form class="form" data-form data-endpoint="${attr(SITE.formEndpoint)}" data-email="${attr(SITE.email)}" novalidate>
-      <label class="sr" for="${id}-dir">Направление</label>
-      <select class="inp" name="dir" id="${id}-dir">${BOOK_OPTIONS.map(o => `<option>${o}</option>`).join('')}</select>
-      <label class="sr" for="${id}-name">Имя</label>
-      <input class="inp" name="name" id="${id}-name" placeholder="Имя" autocomplete="name" required>
-      <label class="sr" for="${id}-phone">Телефон</label>
-      <input class="inp" name="phone" id="${id}-phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required>
+      <input type="hidden" name="request">
+      <p class="form-context" data-request-summary hidden></p>
+      <div class="form-field"><label for="${id}-dir">Направление или услуга</label>
+      <select class="inp" name="dir" id="${id}-dir">${BOOK_OPTIONS.map(o => `<option>${o}</option>`).join('')}</select></div>
+      <div class="form-field"><label for="${id}-name">Ваше имя</label>
+      <input class="inp" name="name" id="${id}-name" placeholder="Как к вам обращаться" autocomplete="name" maxlength="100" required></div>
+      <div class="form-field"><label for="${id}-phone">Телефон</label>
+      <input class="inp" name="phone" id="${id}-phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required></div>
       <label class="consent"><input type="checkbox" name="consent" required><span>Даю <a href="${u('consent/')}" target="_blank">согласие на обработку персональных данных</a> в соответствии с <a href="${u('privacy/')}" target="_blank">политикой</a></span></label>
-      <p class="err" role="alert" hidden></p>
-      <button class="btn btn-k" type="submit">${btn} ${AR}</button>
-      <div class="ok" role="status">Спасибо! Мы свяжемся с вами в ближайшее время 🙌</div>
+      <p class="err" id="${id}-error" role="alert" hidden></p>
+      <button class="btn btn-k" type="submit">${SITE.formEndpoint ? btn : 'Подготовить письмо'} ${AR}</button>
+      ${!SITE.formEndpoint ? `<p class="form-help">Откроется почтовое приложение. Отправьте письмо, чтобы заявка дошла до администратора. Или <a href="${SITE.phoneHref}">позвоните ${SITE.phone}</a>.</p>` : ''}
+      <div class="mail-status" role="status" hidden></div>
+      <div class="ok" role="status">Заявка отправлена. Администратор свяжется с вами, чтобы уточнить детали.</div>
     </form>`;
 }
 
@@ -179,7 +181,7 @@ function contactsSection(withId = true) {
   return `
 <section class="sec"${withId ? ' id="contacts"' : ''} style="padding-top:0"><div class="wrap">
  <div class="cta rv"><div class="bearbg">${BEAR}</div><div class="g12" style="position:relative;align-items:center">
-  <div class="c6 t12"><h2 class="h h2">Первая<br>тренировка<br>вопреки всему</h2><p style="margin-top:20px;max-width:440px;font-size:17px;color:rgba(0,0,0,.72)">Подберём направление, группу и удобное время. Перезвоним в течение рабочего дня.</p></div>
+  <div class="c6 t12"><h2 class="h h2">Ваш первый<br>шаг —<br>к тренировке</h2><p style="margin-top:20px;max-width:440px;font-size:17px;color:rgba(0,0,0,.82)">Поможем выбрать направление и группу, уточним стоимость и свободное время. Свяжитесь с администратором удобным способом.</p></div>
   <div class="c5 t12" style="grid-column-end:-1">${form('Записаться', 'c')}</div></div></div>
  <div class="cts">
   <div class="ct-l rv">
@@ -209,27 +211,28 @@ function home() {
   const latest = NEWS.slice(0, 4);
   const body = `
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Главные новости академии">
- ${SLIDES.map((s, i) => `<div class="slide${i ? '' : ' on'}" data-i="${i}"${i ? ' aria-hidden="true"' : ''}>
+ ${SLIDES.map((s, i) => `<div class="slide${i ? '' : ' on'}" data-i="${i}"${i ? ' aria-hidden="true" inert' : ''}>
    <div class="bg" style="background-image:url('${img(s.img)}');background-position:${s.pos || 'center'}"></div>
    <div class="wrap in">
+     <div class="hero-location fade">Краснодар · Спортивная академия «Вопреки»</div>
      <div class="tags fade">${s.tags.map(chip).join('')}</div>
      <${i ? 'p' : 'h1'} class="h h1 fit" style="--n:${SLN}">${s.h.map((t, j) => `<span><i class="${j === 1 ? 'gtext' : ''}">${t}</i></span>`).join('')}</${i ? 'p' : 'h1'}>
      <p class="lead fade">${s.lead}</p>
-     <div class="row fade"><button class="btn btn-p" type="button" data-book="${D[s.k].name}">${s.b} ${AR}</button><a class="btn btn-o" href="${u(s.k + '/')}">Подробнее</a></div>
+     <div class="row fade"><button class="btn btn-p" type="button" data-book="${D[s.k].name}" data-request="${s.b}: ${D[s.k].name}">${s.b} ${AR}</button><a class="btn btn-o" href="${u(s.k + '/')}">Подробнее</a></div>
    </div></div>`).join('')}
  <div class="hero-ctrl"><div class="wrap">
-   <div class="pager">${SLIDES.map((s, i) => `<button type="button" data-go-slide="${i}" class="${i ? '' : 'on'}" aria-label="Слайд ${i + 1}: ${s.l}"><i></i><b>0${i + 1}</b><span>${s.l}</span></button>`).join('')}</div>
-   <div class="arrows"><button class="arr" type="button" data-prev aria-label="Предыдущий слайд">${AL}</button><button class="arr" type="button" data-next aria-label="Следующий слайд">${AR}</button></div>
+   <div class="pager">${SLIDES.map((s, i) => `<button type="button" data-go-slide="${i}" class="${i ? '' : 'on'}" aria-current="${!i}" aria-label="Слайд ${i + 1}: ${s.l}"><i></i><b>0${i + 1}</b><span>${s.l}</span></button>`).join('')}</div>
+   <div class="arrows"><button class="arr hero-pause" type="button" data-pause aria-label="Приостановить слайдер" aria-pressed="false">Ⅱ</button><button class="arr" type="button" data-prev aria-label="Предыдущий слайд">${AL}</button><button class="arr" type="button" data-next aria-label="Следующий слайд">${AR}</button></div>
  </div></div>
 </section>
 
-<div class="marq" aria-hidden="true"><div class="t">${Array(2).fill(['Вопреки усталости', 'Вопреки боли', 'Вопреки погоде', 'Вопреки поражениям']).flat().map(t => `<span>${t}</span>`).join('')}</div></div>
+<div class="marq" aria-hidden="true"><div class="t">${Array(2).fill(['Вопреки сомнениям', 'Навстречу движению', 'В своём темпе', 'К новым победам']).flat().map(t => `<span>${t}</span>`).join('')}</div></div>
 
 <section class="sec about" id="about"><div class="wrap"><div class="g12" style="align-items:center">
   <div class="c5 t12 txt">
     <span class="eyebrow rv">${SITE.address.replace('Краснодар, ', 'Краснодар · ')}</span>
     <h2 class="h h2 rv d1" style="margin-top:22px;font-size:clamp(34px,3.7vw,56px)">Спортивная<br>академия<br><span class="gtext">«Вопреки»</span></h2>
-    <p class="lead rv d2">Рады приветствовать вас в академии «Вопреки». На территории — сертифицированные теннисные корты, корты для падела, две футбольные арены, бассейн, тренажёрный зал, массажный кабинет, кафе с зоной отдыха и магазин спортивной экипировки.</p>
+    <p class="lead rv d2">Тренируйтесь сами или приводите ребёнка: в академии пять спортивных направлений для детей и взрослых. Корты, две футбольные арены, бассейн и функциональный зал — на одной территории. После занятия можно восстановиться на массаже или отдохнуть в кафе.</p>
     <div class="stats rv d3"><div class="stat"><b data-count="5">5</b><small>направлений<br>для детей и взрослых</small></div><div class="stat"><b data-count="2">2</b><small>футбольные<br>арены</small></div><div class="stat"><b data-count="4">4</b><small>года — возраст<br>старта занятий</small></div></div>
   </div>
   <div class="c7 t12"><div class="adv">
@@ -270,18 +273,18 @@ function home() {
 </div></section>
 
 <section class="sec" id="dirs" style="padding-top:0"><div class="wrap">
- ${secHead('5 направлений', 'Выбери своё<br><span class="gtext">направление</span>', '<p class="mute rv d2" style="max-width:360px">Наведите на карточку, чтобы узнать больше. Пробная тренировка — по записи.</p>')}
+ ${secHead('5 направлений', 'Выберите своё<br><span class="gtext">направление</span>', '<p class="mute rv d2" style="max-width:360px">От первой тренировки до соревнований. Выберите направление, чтобы посмотреть занятия, стоимость и тренеров.</p>')}
  <div class="dirs">
   ${DIR_CARDS.map(([k, s, im, txt], i) => `<a class="dir ${s} rv d${i % 3}" href="${u(k + '/')}"><img src="${img(im)}" alt="${D[k].name}" loading="lazy"><span class="num">0${i + 1}</span><div class="c"><h3 class="h">${D[k].name.replace('Функциональный', 'Функцио&shy;нальный')}</h3><div class="more"><div><p>${txt}</p><span class="btn btn-w btn-sm">Подробнее ${AR}</span></div></div></div><span class="bord"></span></a>`).join('')}
  </div>
 </div></section>
 
 <section class="sec" id="services" style="background:var(--g1)"><div class="wrap">
- ${secHead('Инфраструктура', 'Только качественные<br><span class="gtext">услуги</span>', `<div class="rv d2" style="max-width:420px"><p class="mute">Кафе, магазин, массаж и аренда — всё на одной территории, чтобы тренировка была комфортной от начала до конца.</p><a class="btn btn-o btn-sm" href="${u('services/')}" style="margin-top:18px">Все услуги и цены ${AR}</a></div>`)}
+ ${secHead('Инфраструктура', 'Всё для спорта<br><span class="gtext">и отдыха</span>', `<div class="rv d2" style="max-width:420px"><p class="mute">Арендуйте корт для своей компании, подберите экипировку и восстановитесь после тренировки.</p><a class="btn btn-o btn-sm" href="${u('services/')}" style="margin-top:18px">Все услуги и цены ${AR}</a></div>`)}
  <div class="svc">
-  <div class="svc-list rv" role="tablist" aria-label="Услуги">${HOME_SERV.map(([, t], i) => `<button class="svc-btn${i ? '' : ' on'}" type="button" role="tab" aria-selected="${!i}" data-svc="${i}"><b>0${i + 1}</b><span>${t}</span>${AR}</button>`).join('')}</div>
+  <div class="svc-list rv" role="tablist" aria-label="Услуги" aria-orientation="vertical">${HOME_SERV.map(([, t], i) => `<button class="svc-btn${i ? '' : ' on'}" type="button" role="tab" id="svc-tab-${i}" aria-controls="svc-panel-${i}" tabindex="${i ? -1 : 0}" aria-selected="${!i}" data-svc="${i}"><b>0${i + 1}</b><span>${t}</span>${AR}</button>`).join('')}</div>
   <div class="svc-view rv d1">
-   ${HOME_SERV.map(([im, t, p, pr], i) => `<div class="svc-pane${i ? '' : ' on'}" data-pane="${i}" role="tabpanel"><div class="bg" style="background-image:url('${img(im)}')"></div><h3 class="h h3">${t}</h3><p>${p}</p><div class="prices">${pr.map(([a, b]) => `<span class="price">${a} · <b>${b}</b></span>`).join('')}</div></div>`).join('')}
+   ${HOME_SERV.map(([im, t, p, pr], i) => `<div class="svc-pane${i ? '' : ' on'}" data-pane="${i}" role="tabpanel" id="svc-panel-${i}" aria-labelledby="svc-tab-${i}"${i ? ' hidden' : ''}><div class="bg" style="background-image:url('${img(im)}')"></div><h3 class="h h3">${t}</h3><p>${p}</p><div class="prices">${pr.map(([a, b]) => `<span class="price">${a} · <b>${b}</b></span>`).join('')}</div></div>`).join('')}
   </div>
  </div>
 </div></section>
@@ -336,7 +339,7 @@ function schedule(k) {
 
 function levels() {
   return `<section class="sec" style="padding-top:0"><div class="wrap">${secHead('Как выбрать уровень', 'Цвет мяча —<br><span class="gtext">ваш уровень</span>')}
- <div class="lvls">${LEVELS.map(([c, t, a, p], i) => `<button class="lvl rv d${i}" type="button" style="--c:${c}" aria-pressed="false"><span class="tb"></span><span class="age">${a}</span><h3 class="h4t">${t}</h3><p>${p}</p></button>`).join('')}</div></div></section>`;
+ <div class="lvls">${LEVELS.map(([c, t, a, p], i) => `<article class="lvl rv d${i}" style="--c:${c}"><span class="tb"></span><span class="age">${a}</span><h3 class="h4t">${t}</h3><p>${p}</p></article>`).join('')}</div></div></section>`;
 }
 
 function coachCard(c, dirName, i) {
@@ -350,7 +353,7 @@ function coachCard(c, dirName, i) {
  <div class="cm-role">${c.r} · ${dirName}</div>
  <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}
 ${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map(p => `<p>${p}</p>`).join('')}</div>`).join('') : '<div class="cm-s"><p class="mute">Описание опыта и достижений тренера скоро появится.</p></div>'}
- <button class="btn btn-p" type="button" data-book="${attr(dirName)}">Записаться к тренеру ${AR}</button>
+ <button class="btn btn-p" type="button" data-book="${attr(dirName)}" data-request="Тренер: ${attr(c.n)}">Записаться к тренеру ${AR}</button>
 </div>`;
   return `<div class="co rv d${i % 4}" role="button" tabindex="0" data-coach style="${cropStyle}" aria-label="${attr(c.n)} — подробнее о тренере"><span class="co-more">Подробнее +</span>${photo}<div class="c"><div class="role">${c.r}</div><h3 class="co-n">${c.n}</h3>${c.note ? `<p class="co-note">${c.note}</p>` : ''}</div><span class="bord"></span><template>${bio}</template></div>`;
 }
@@ -418,7 +421,7 @@ function servicesPage() {
    ${x.f ? `<div class="sv-f">${x.f.map(t => `<span class="chip">${t}</span>`).join('')}</div>` : ''}
    ${x.g.map(([h, rows]) => `<div class="sv-g"><h3 class="sv-t">${h}</h3><ul>${rows.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul></div>`).join('')}
    ${x.n ? `<small class="mute">${x.n}</small>` : ''}
-   <div class="sv-b"><button class="btn btn-p btn-sm" type="button" data-book="${x.l ? D[x.l].name : 'Аренда'}">${x.g.length ? 'Забронировать' : 'Связаться'} ${AR}</button>${x.l ? `<a class="btn btn-o btn-sm" href="${u(x.l + '/')}">О направлении</a>` : ''}</div>
+   <div class="sv-b"><button class="btn btn-p btn-sm" type="button" data-book="${x.l ? D[x.l].name : x.id === 'table' ? 'Настольный теннис' : x.t}" data-request="${attr(x.t)}">${['massage', 'tape'].includes(x.id) ? 'Записаться' : x.g.length ? 'Узнать свободное время' : 'Связаться'} ${AR}</button>${x.l ? `<a class="btn btn-o btn-sm" href="${u(x.l + '/')}">О направлении</a>` : ''}</div>
   </div>
  </article>`).join('')}</div></div></section>` + contactsSection();
   return layout({

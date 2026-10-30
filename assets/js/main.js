@@ -8,19 +8,14 @@
   const todayIdx = () => (new Date().getDay() + 6) % 7; // 0 = Пн
 
   /* ---------- шапка, «наверх», курсор ---------- */
-  const hdr = $('#hdr'), totop = $('#totop'), cursor = $('#cursor');
+  const hdr = $('#hdr'), totop = $('#totop');
   const onScroll = () => { hdr.classList.toggle('solid', scrollY > 40); totop.classList.toggle('show', scrollY > 900); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   totop.onclick = () => scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced) {
-    addEventListener('pointermove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; cursor.classList.add('on'); }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('on'));
-    document.addEventListener('pointerover', e => cursor.classList.toggle('big', !!e.target.closest('a,button,.dir,.card-ch,[data-coach]')));
-  }
 
   /* ---------- мобильное меню ---------- */
   const mnav = $('#mnav'), burger = $('#burger');
-  const setMenu = open => { mnav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); document.body.classList.toggle('lock', open); if (open) $('#mclose').focus(); };
+  const setMenu = open => { mnav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); document.body.classList.toggle('lock', open || !!$('.modal.open')); if (open) $('#mclose').focus(); };
   burger.onclick = () => setMenu(true);
   $('#mclose').onclick = () => { setMenu(false); burger.focus(); };
   $$('a', mnav).forEach(a => a.addEventListener('click', () => setMenu(false)));
@@ -44,16 +39,22 @@
   const hero = $('#hero');
   if (hero) {
     const sl = $$('.slide', hero), pg = $$('.pager button', hero), DUR = 7000;
-    let cur = 0, timer = null;
+    let cur = 0, timer = null, paused = reduced, hovered = false;
+    const pause = $('[data-pause]', hero);
+    const schedule = () => {
+      clearTimeout(timer);
+      const stopped = paused || hovered || document.hidden || hero.contains(document.activeElement) || !!$('.modal.open') || mnav.classList.contains('open');
+      hero.classList.toggle('paused', stopped);
+      if (!stopped) timer = setTimeout(() => go(cur + 1), DUR);
+    };
     document.documentElement.style.setProperty('--dur', DUR + 'ms');
     const go = n => {
       n = (n + sl.length) % sl.length;
-      sl[cur].classList.remove('on'); sl[cur].setAttribute('aria-hidden', 'true');
-      sl[n].classList.add('on'); sl[n].removeAttribute('aria-hidden');
-      pg.forEach((b, i) => { b.classList.remove('on', 'done'); if (i < n) b.classList.add('done'); });
+      sl[cur].classList.remove('on'); sl[cur].setAttribute('aria-hidden', 'true'); sl[cur].inert = true;
+      sl[n].classList.add('on'); sl[n].removeAttribute('aria-hidden'); sl[n].inert = false;
+      pg.forEach((b, i) => { b.setAttribute('aria-current', i === n); b.classList.remove('on', 'done'); if (i < n) b.classList.add('done'); });
       void pg[n].offsetWidth; pg[n].classList.add('on');
-      cur = n; clearTimeout(timer);
-      if (!reduced) timer = setTimeout(() => go(cur + 1), DUR);
+      cur = n; schedule();
     };
     pg.forEach((b, i) => b.onclick = () => go(i));
     $('[data-prev]', hero).onclick = () => go(cur - 1);
@@ -61,19 +62,34 @@
     let x0 = null;
     hero.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
     hero.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
-    // пауза, когда вкладка скрыта
-    document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else go(cur); });
-    if (!reduced) timer = setTimeout(() => go(1), DUR);
+    const syncPause = () => { pause.setAttribute('aria-pressed', paused); pause.setAttribute('aria-label', paused ? 'Продолжить слайдер' : 'Приостановить слайдер'); pause.textContent = paused ? '▶' : 'Ⅱ'; schedule(); };
+    pause.onclick = () => { paused = !paused; syncPause(); };
+    hero.addEventListener('mouseenter', () => { hovered = true; schedule(); });
+    hero.addEventListener('mouseleave', () => { hovered = false; schedule(); });
+    hero.addEventListener('focusin', schedule);
+    hero.addEventListener('focusout', () => setTimeout(schedule, 0));
+    document.addEventListener('visibilitychange', schedule);
+    new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    syncPause();
   }
 
   /* ---------- главная: вкладки услуг ---------- */
   const svcBtns = $$('[data-svc]'), panes = $$('[data-pane]');
   if (svcBtns.length) {
     const set = i => {
-      svcBtns.forEach((x, j) => { x.classList.toggle('on', j == i); x.setAttribute('aria-selected', j == i); });
-      panes.forEach((x, j) => x.classList.toggle('on', j == i));
+      svcBtns.forEach((x, j) => { x.classList.toggle('on', j == i); x.setAttribute('aria-selected', j == i); x.tabIndex = j == i ? 0 : -1; });
+      panes.forEach((x, j) => { x.classList.toggle('on', j == i); x.hidden = j != i; });
     };
-    svcBtns.forEach(x => { x.onclick = () => set(x.dataset.svc); x.onmouseenter = () => matchMedia('(hover:hover)').matches && set(x.dataset.svc); });
+    svcBtns.forEach((x, i) => {
+      x.onclick = () => set(i);
+      x.onkeydown = e => {
+        const delta = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (!delta && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        const n = e.key === 'Home' ? 0 : e.key === 'End' ? svcBtns.length - 1 : (i + delta + svcBtns.length) % svcBtns.length;
+        set(n); svcBtns[n].focus();
+      };
+    });
   }
 
   /* ---------- главная: лента чемпионов ---------- */
@@ -134,10 +150,6 @@
   const nf = $('[data-nf]');
   if (nf) filterGroup(nf, f => $$('#nlist .nw').forEach(n => n.hidden = !(f === '*' || n.dataset.cat === f)));
 
-  /* ---------- теннис: уровни ---------- */
-  const lvls = $$('.lvl');
-  lvls.forEach(b => b.onclick = () => lvls.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }));
-
   /* ---------- подменю раздела: подсветка текущего блока ---------- */
   const sub = $$('.subnav a[href^="#"]');
   if (sub.length && 'IntersectionObserver' in window) {
@@ -163,12 +175,24 @@
   const open = m => { lastFocus = document.activeElement; m.classList.add('open'); document.body.classList.add('lock'); setTimeout(() => ($('.x', m) || m).focus(), 50); };
   const close = m => { if (!m.classList.contains('open')) return; $$('.sel.open .sel-btn', m).forEach(b => b.click()); m.classList.remove('open'); if (!$('.modal.open')) document.body.classList.remove('lock'); lastFocus && lastFocus.focus && lastFocus.focus(); };
 
-  const openBook = v => {
+  const openBook = (v, request = '') => {
+    const trigger = document.activeElement;
+    const fromMenu = mnav.contains(trigger);
     close(cm);
+    if (mnav.classList.contains('open')) setMenu(false);
     const f = $('.form', modal), s = $('select', f);
-    if (v) { const key = v.toLowerCase().split(' ')[0].slice(0, 5); const o = [...s.options].find(o => o.text.toLowerCase().includes(key)); if (o) { s.value = o.text; s.dispatchEvent(new Event('change')); } }
+    const aliases = { 'Теннис': 'Большой теннис', 'Аренда': 'Аренда корта / поля' };
+    s.value = aliases[v] || v || 'Помогите выбрать';
+    if (s.selectedIndex < 0) s.selectedIndex = 0;
+    s.dispatchEvent(new Event('change'));
+    f.elements.request.value = request;
+    const summary = $('[data-request-summary]', f);
+    summary.textContent = request; summary.hidden = !request;
+    $('.err', f).hidden = true; $('.mail-status', f).hidden = true;
+    $$('.bad', f).forEach(x => { x.classList.remove('bad'); x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
     f.classList.remove('sent');
     open(modal);
+    lastFocus = fromMenu ? burger : trigger.closest('#cmodal') ? lastFocus : trigger;
   };
   const openCoach = card => {
     $('.cm-slot', cm).replaceChildren($('template', card).content.cloneNode(true));
@@ -212,7 +236,7 @@
     if (e.target.closest('[data-gallery-prev]')) { moveGallery(-1); return; }
     if (e.target.closest('[data-gallery-next]')) { moveGallery(1); return; }
     const b = e.target.closest('[data-book]');
-    if (b) { e.preventDefault(); openBook(b.dataset.book); return; }
+    if (b) { e.preventDefault(); openBook(b.dataset.book, b.dataset.request); return; }
     if (e.target.closest('[data-close]') || e.target === modal) { close(modal); return; }
     if (e.target.closest('[data-cclose]') || e.target === cm) { close(cm); return; }
     const co = e.target.closest('[data-coach]');
@@ -226,7 +250,7 @@
     }
     // Escape сначала закрывает открытый выпадающий список, и только потом — окно
     if (e.key === 'Escape' && $('.sel.open')) { $('.sel.open .sel-btn').click(); return; }
-    if (e.key === 'Escape') { close(modal); close(cm); if (mnav.classList.contains('open')) setMenu(false); }
+    if (e.key === 'Escape') { close(modal); close(cm); if (mnav.classList.contains('open')) { setMenu(false); burger.focus(); } }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.co[data-coach]')) { e.preventDefault(); openCoach(e.target); }
     // удерживаем фокус внутри открытого окна
     if (e.key === 'Tab') {
@@ -326,9 +350,14 @@
   $$('[data-form]').forEach(f => {
     const phone = f.elements.phone, err = $('.err', f), btn = $('button[type=submit]', f);
     mask(phone);
-    const fail = (msg, el) => { err.textContent = msg; err.hidden = false; if (el) { el.classList.add('bad'); el.focus(); } return false; };
+    f.elements.dir.addEventListener('change', () => {
+      f.elements.request.value = '';
+      $('[data-request-summary]', f).hidden = true;
+      $('.mail-status', f).hidden = true;
+    });
+    const fail = (msg, el) => { err.textContent = msg; err.hidden = false; if (el) { el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', err.id); el.focus(); } return false; };
     const validate = () => {
-      $$('.bad', f).forEach(x => x.classList.remove('bad')); err.hidden = true;
+      $$('.bad', f).forEach(x => { x.classList.remove('bad'); x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); }); err.hidden = true;
       if (f.elements.name.value.trim().length < 2) return fail('Укажите имя', f.elements.name);
       if (phone.value.replace(/\D/g, '').length !== 11) return fail('Введите номер телефона полностью', phone);
       if (!f.elements.consent.checked) return fail('Нужно согласие на обработку персональных данных', f.elements.consent);
@@ -337,21 +366,24 @@
     f.addEventListener('submit', async e => {
       e.preventDefault();
       if (!validate()) return;
-      const data = { dir: f.elements.dir.value, name: f.elements.name.value.trim(), phone: phone.value, page: location.pathname };
+      const data = { dir: f.elements.dir.value, request: f.elements.request.value, name: f.elements.name.value.trim(), phone: phone.value, page: location.pathname };
       const endpoint = f.dataset.endpoint;
       if (!endpoint) {
         // Обработчик заявок не настроен — открываем письмо администратору
-        const body = `Направление: ${data.dir}\nИмя: ${data.name}\nТелефон: ${data.phone}\nСтраница: ${location.href}`;
-        location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent('Заявка с сайта: ' + data.dir)}&body=${encodeURIComponent(body)}`;
-        $('.ok', f).textContent = 'Открыли письмо с заявкой — отправьте его, и мы перезвоним. Или позвоните: +7 918 189-51-17';
-        f.classList.add('sent'); f.reset();
+        const body = `Направление: ${data.dir}\nЗапрос: ${data.request || 'Запись в академию'}\nИмя: ${data.name}\nТелефон: ${data.phone}\nСтраница: ${location.href}`;
+        const href = `mailto:${f.dataset.email}?subject=${encodeURIComponent('Заявка с сайта: ' + data.dir)}&body=${encodeURIComponent(body)}`;
+        const status = $('.mail-status', f);
+        status.textContent = 'Письмо подготовлено. Отправьте его в почтовом приложении. Если приложение не открылось, ';
+        const link = document.createElement('a'); link.href = href; link.textContent = 'откройте письмо ещё раз'; status.append(link, ' или позвоните по номеру выше.');
+        status.hidden = false;
+        location.href = href;
         return;
       }
       const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Отправляем…';
       try {
-        const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(15000) });
         if (!r.ok) throw new Error(r.status);
-        f.classList.add('sent'); f.reset();
+        f.classList.add('sent'); f.reset(); f.elements.dir.dispatchEvent(new Event('change'));
       } catch {
         fail('Не получилось отправить заявку. Позвоните нам: +7 918 189-51-17');
       } finally { btn.disabled = false; btn.innerHTML = label; }

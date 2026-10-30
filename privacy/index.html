@@ -25,7 +25,6 @@
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891d0"/><stop offset="1" stop-color="#ee3c96"/></linearGradient></defs></svg>
-<div class="cursor" id="cursor" aria-hidden="true"></div>
 
 <header class="hdr" id="hdr">
   <div class="wrap">
@@ -181,26 +180,30 @@
 </footer>
 
 <div class="cookie" id="cookie" role="region" aria-label="Уведомление о cookie" hidden>
-  <p>Мы используем cookie для улучшения работы сайта. Продолжая пользоваться сайтом, вы соглашаетесь на обработку файлов cookies и пользовательских данных в соответствии с <a href="../privacy/">политикой обработки персональных данных</a>.</p>
-  <div class="cookie-b"><button class="btn btn-w btn-sm" type="button" data-cookie="all">Принять</button><button class="btn btn-o btn-sm" type="button" data-cookie="necessary">Только необходимые</button></div>
+  <p>Используем необходимые cookie для работы сайта. С вашего разрешения подключим Яндекс.Метрику, чтобы понимать, как вы пользуетесь сайтом. Подробнее — в <a href="../privacy/">политике обработки персональных данных</a>.</p>
+  <div class="cookie-b"><button class="btn btn-w btn-sm" type="button" data-cookie="all">Разрешить аналитику</button><button class="btn btn-o btn-sm" type="button" data-cookie="necessary">Только необходимые</button></div>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="box">
     <button class="x" type="button" data-close aria-label="Закрыть">✕</button>
-    <div class="h h3" id="mt">Записаться на тренировку</div>
-    <p>Оставьте контакты — администратор перезвонит, подберёт группу и время.</p>
+    <h2 class="h h3" id="mt">Запись в академию</h2>
+    <p>Подготовьте письмо администратору или позвоните нам, чтобы уточнить время и записаться.</p>
     <form class="form" data-form data-endpoint="" data-email="vopreki.academy@gmail.com" novalidate>
-      <label class="sr" for="m-dir">Направление</label>
-      <select class="inp" name="dir" id="m-dir"><option>Падел</option><option>Футбол</option><option>Большой теннис</option><option>Плавание</option><option>Функциональный зал</option><option>Аренда корта / поля</option></select>
-      <label class="sr" for="m-name">Имя</label>
-      <input class="inp" name="name" id="m-name" placeholder="Имя" autocomplete="name" required>
-      <label class="sr" for="m-phone">Телефон</label>
-      <input class="inp" name="phone" id="m-phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required>
+      <input type="hidden" name="request">
+      <p class="form-context" data-request-summary hidden></p>
+      <div class="form-field"><label for="m-dir">Направление или услуга</label>
+      <select class="inp" name="dir" id="m-dir"><option>Помогите выбрать</option><option>Падел</option><option>Футбол</option><option>Большой теннис</option><option>Плавание</option><option>Функциональный зал</option><option>Аренда корта / поля</option><option>Настольный теннис</option><option>Спортивный массаж</option><option>Тейпирование</option><option>Кафе, веранда и магазин</option></select></div>
+      <div class="form-field"><label for="m-name">Ваше имя</label>
+      <input class="inp" name="name" id="m-name" placeholder="Как к вам обращаться" autocomplete="name" maxlength="100" required></div>
+      <div class="form-field"><label for="m-phone">Телефон</label>
+      <input class="inp" name="phone" id="m-phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required></div>
       <label class="consent"><input type="checkbox" name="consent" required><span>Даю <a href="../consent/" target="_blank">согласие на обработку персональных данных</a> в соответствии с <a href="../privacy/" target="_blank">политикой</a></span></label>
-      <p class="err" role="alert" hidden></p>
-      <button class="btn btn-k" type="submit">Отправить заявку <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <div class="ok" role="status">Спасибо! Мы свяжемся с вами в ближайшее время 🙌</div>
+      <p class="err" id="m-error" role="alert" hidden></p>
+      <button class="btn btn-k" type="submit">Подготовить письмо <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="form-help">Откроется почтовое приложение. Отправьте письмо, чтобы заявка дошла до администратора. Или <a href="tel:+79181895117">позвоните +7 918 189-51-17</a>.</p>
+      <div class="mail-status" role="status" hidden></div>
+      <div class="ok" role="status">Заявка отправлена. Администратор свяжется с вами, чтобы уточнить детали.</div>
     </form>
   </div>
 </div>
