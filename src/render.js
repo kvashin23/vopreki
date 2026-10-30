@@ -35,6 +35,8 @@ const secHead = (eyebrow, title, extra = '') => `<div class="sec-head"><div><spa
 
 /* Ссылки: все относительные, чтобы сайт работал и в корне домена, и в подпапке */
 let R = '';
+let assetVersions = {};
+const asset = path => `${R}${path}?v=${assetVersions[path]}`;
 const at = depth => { R = '../'.repeat(depth); };
 const u = p => (R + p) || './';
 const url = p => SITE.url.replace(/\/$/, '') + '/' + p;
@@ -80,7 +82,7 @@ function layout({ path, depth, title, description, image, active = '', body, htm
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
 <link rel="preload" href="${R}assets/fonts/phonk.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="${R}assets/css/style.css">
+<link rel="stylesheet" href="${asset('assets/css/style.css')}">
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ''}</head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -150,7 +152,7 @@ ${body}
 </div>
 <button class="totop" id="totop" type="button" aria-label="Наверх">${AR}</button>
 
-<script src="${R}assets/js/main.js" data-metrika="${SITE.metrika || ''}" defer></script>
+<script src="${asset('assets/js/main.js')}" data-metrika="${SITE.metrika || ''}" defer></script>
 </body>
 </html>
 `);
@@ -532,7 +534,11 @@ function notFound() {
 /* =========================================================
    Сборка: список файлов
    ========================================================= */
-export function pages() {
+export function pages(versions) {
+  for (const path of ['assets/css/style.css', 'assets/js/main.js']) {
+    if (!/^[a-f0-9]{16}$/.test(versions?.[path] || '')) throw new Error(`Не задана версия ${path}`);
+  }
+  assetVersions = { ...versions };
   const out = [
     { path: 'index.html', html: home() },
     ...DIRS.map(k => ({ path: `${k}/index.html`, html: directionPage(k) })),

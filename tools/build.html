@@ -24,12 +24,26 @@
 </main>
 <script type="module">
   import { pages } from '../src/render.js';
+  import { assetVersions } from '../src/asset-versions.js';
   const log = document.getElementById('log'), go = document.getElementById('go');
   const line = (t, cls = '') => { const s = document.createElement('span'); s.className = cls; s.textContent = t + '\n'; log.append(s); };
   async function build() {
     go.disabled = true; log.textContent = '';
     let bad = 0;
-    for (const { path, html } of pages()) {
+    let output;
+    try {
+      const versions = await assetVersions(async path => {
+        const r = await fetch('../' + path, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`Не удалось прочитать ${path}: ${r.status}`);
+        return r.arrayBuffer();
+      });
+      output = pages(versions);
+    } catch (e) {
+      line('Ошибка сборки: ' + e.message, 'bad');
+      go.disabled = false;
+      return;
+    }
+    for (const { path, html } of output) {
       try {
         const r = await fetch('/__write?path=' + encodeURIComponent(path), { method: 'POST', body: html });
         if (!r.ok) throw new Error(await r.text());
