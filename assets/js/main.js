@@ -160,9 +160,8 @@
     e.preventDefault();
     const headerHeight = hdr.getBoundingClientRect().height;
     const navHeight = a.closest('.subnav').getBoundingClientRect().height;
-    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
     if (location.hash !== a.hash) history.pushState(null, '', a.hash);
-    window.scrollTo({ top: Math.max(0, scrollY + target.getBoundingClientRect().top - headerHeight - navHeight - Math.max(16, margin)), behavior: reduced ? 'instant' : 'smooth' });
+    window.scrollTo({ top: Math.max(0, scrollY + target.getBoundingClientRect().top - headerHeight - navHeight - 16), behavior: reduced ? 'instant' : 'smooth' });
   }));
   if (sub.length && 'IntersectionObserver' in window) {
     const so = new IntersectionObserver(es => es.forEach(e => {
@@ -170,6 +169,8 @@
       sub.forEach(a => {
         const on = a.getAttribute('href') === '#' + e.target.id;
         a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
         // Двигаем только горизонтальную ленту подменю. scrollIntoView здесь нельзя:
         // он запускает прокрутку всей страницы и «перехватывает» колесо мыши.
         if (on) {
@@ -218,7 +219,6 @@
     if (!source) return;
     $('#gv-image').src = source.currentSrc || source.src;
     $('#gv-image').alt = source.alt;
-    $('#gv-caption').textContent = source.alt;
     $('#gv-count').textContent = `${galleryIndex + 1} / ${galleryItems.length}`;
   };
   const openGallery = item => {

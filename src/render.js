@@ -147,7 +147,7 @@ ${body}
 <div class="gallery-viewer" id="gallery-viewer" role="dialog" aria-modal="true" aria-label="Просмотр фотографий" hidden>
  <button class="gv-close" type="button" data-gallery-close aria-label="Закрыть">✕</button>
  <button class="gv-arrow gv-prev" type="button" data-gallery-prev aria-label="Предыдущее фото">‹</button>
- <figure class="gv-figure"><img id="gv-image" alt=""><figcaption id="gv-caption"></figcaption></figure>
+ <figure class="gv-figure"><img id="gv-image" alt=""></figure>
  <div class="gv-count" id="gv-count" aria-live="polite"></div>
  <button class="gv-arrow gv-next" type="button" data-gallery-next aria-label="Следующее фото">›</button>
 </div>
@@ -160,12 +160,12 @@ ${body}
 }
 
 /* ---------- форма записи (одна разметка для модального окна и блока контактов) ---------- */
-function form(btn, id) {
+function form(btn, id, direction = '') {
   return `<form class="form" data-form data-endpoint="${attr(SITE.formEndpoint)}" data-email="${attr(SITE.email)}" novalidate>
       <input type="hidden" name="request">
       <p class="form-context" data-request-summary hidden></p>
       <div class="form-field"><label for="${id}-dir">Направление или услуга</label>
-      <select class="inp" name="dir" id="${id}-dir">${BOOK_OPTIONS.map(o => `<option>${o}</option>`).join('')}</select></div>
+      <select class="inp" name="dir" id="${id}-dir">${BOOK_OPTIONS.map(o => `<option${o === direction ? ' selected' : ''}>${o}</option>`).join('')}</select></div>
       <div class="form-field"><label for="${id}-name">Ваше имя</label>
       <input class="inp" name="name" id="${id}-name" placeholder="Как к вам обращаться" autocomplete="name" maxlength="100" required></div>
       <div class="form-field"><label for="${id}-phone">Телефон</label>
@@ -180,12 +180,12 @@ function form(btn, id) {
 }
 
 /* ---------- блок «Запись + контакты» внизу страниц ---------- */
-function contactsSection(withId = true) {
+function contactsSection(withId = true, direction = '') {
   return `
 <section class="sec"${withId ? ' id="contacts"' : ''} style="padding-top:0"><div class="wrap">
  <div class="cta rv"><div class="bearbg">${BEAR}</div><div class="g12" style="position:relative;align-items:center">
-  <div class="c6 t12"><h2 class="h h2">Ваш первый<br>шаг —<br>к тренировке</h2><p style="margin-top:20px;max-width:440px;font-size:17px;color:rgba(0,0,0,.82)">Поможем выбрать направление и группу, уточним стоимость и свободное время. Свяжитесь с администратором удобным способом.</p></div>
-  <div class="c5 t12" style="grid-column-end:-1">${form('Записаться', 'c')}</div></div></div>
+  <div class="c6 t12"><h2 class="h h2">Запись</h2><p style="margin-top:20px;max-width:440px;font-size:17px;color:rgba(0,0,0,.82)">Администратор подберёт группу по возрасту и уровню подготовки, подскажет стоимость и свободное время.</p></div>
+  <div class="c5 t12" style="grid-column-end:-1">${form('Записаться', 'c', direction)}</div></div></div>
  <div class="cts">
   <div class="ct-l rv">
    <h2 class="h h2" style="margin:24px 0 18px">Контакты</h2>
@@ -231,7 +231,14 @@ function home() {
 
 <div class="marq" aria-hidden="true"><div class="t">${Array(2).fill(['Вопреки сомнениям', 'Навстречу движению', 'В своём темпе', 'К новым победам']).flat().map(t => `<span>${t}</span>`).join('')}</div></div>
 
-<section class="sec about" id="about"><div class="wrap"><div class="g12" style="align-items:center">
+<section class="sec" id="dirs"><div class="wrap">
+ ${secHead('5 направлений', 'Выберите своё<br><span class="gtext">направление</span>', '<p class="mute rv d2" style="max-width:360px">В каждом направлении — расписание, стоимость занятий и тренеры.</p>')}
+ <div class="dirs">
+  ${DIR_CARDS.map(([k, s, im, txt], i) => `<a class="dir ${s} rv d${i % 3}" href="${u(k + '/')}"><img src="${img(im)}" alt="" loading="lazy"><div class="c"><h3 class="h">${D[k].name.replace('Функциональный', 'Функцио&shy;нальный')}</h3><div class="more"><div><p>${txt}</p><span class="btn btn-w btn-sm">Подробнее ${AR}</span></div></div></div><span class="bord"></span></a>`).join('')}
+ </div>
+</div></section>
+
+<section class="sec about" id="about" style="padding-top:0"><div class="wrap"><div class="g12" style="align-items:center">
   <div class="c5 t12 txt">
     <span class="eyebrow rv">${SITE.address.replace('Краснодар, ', 'Краснодар · ')}</span>
     <h2 class="h h2 rv d1" style="margin-top:22px;font-size:clamp(34px,3.7vw,56px)">Спортивная<br>академия<br><span class="gtext">«Вопреки»</span></h2>
@@ -275,13 +282,6 @@ function home() {
  </div>
 </div></section>
 
-<section class="sec" id="dirs" style="padding-top:0"><div class="wrap">
- ${secHead('5 направлений', 'Выберите своё<br><span class="gtext">направление</span>', '<p class="mute rv d2" style="max-width:360px">От первой тренировки до соревнований. Выберите направление, чтобы посмотреть занятия, стоимость и тренеров.</p>')}
- <div class="dirs">
-  ${DIR_CARDS.map(([k, s, im, txt], i) => `<a class="dir ${s} rv d${i % 3}" href="${u(k + '/')}"><img src="${img(im)}" alt="${D[k].name}" loading="lazy"><span class="num">0${i + 1}</span><div class="c"><h3 class="h">${D[k].name.replace('Функциональный', 'Функцио&shy;нальный')}</h3><div class="more"><div><p>${txt}</p><span class="btn btn-w btn-sm">Подробнее ${AR}</span></div></div></div><span class="bord"></span></a>`).join('')}
- </div>
-</div></section>
-
 <section class="sec" id="services" style="background:var(--g1)"><div class="wrap">
  ${secHead('Инфраструктура', 'Всё для спорта<br><span class="gtext">и отдыха</span>', `<div class="rv d2" style="max-width:420px"><p class="mute">Арендуйте корт для своей компании, подберите экипировку и восстановитесь после тренировки.</p><a class="btn btn-o btn-sm" href="${u('services/')}" style="margin-top:18px">Все услуги и цены ${AR}</a></div>`)}
  <div class="svc">
@@ -294,7 +294,7 @@ function home() {
 
 <section class="sec champs" id="champs"><div class="wrap">
  ${secHead('Гордимся', 'Наши<br><span class="outline">чемпионы</span>')}</div>
- <div class="track" id="track" tabindex="0" aria-label="Фото чемпионов, листайте горизонтально">${CHAMPS.map((s, i) => `<div class="card-ch"><img src="${img(s)}" alt="Воспитанники академии «Вопреки» — фото ${i + 1}" loading="lazy" draggable="false"><span class="n">${pad2(i + 1)}</span></div>`).join('')}</div>
+ <div class="track" id="track" tabindex="0" aria-label="Фото чемпионов, листайте горизонтально">${CHAMPS.map((s, i) => `<div class="card-ch"><img src="${img(s)}" alt="Воспитанники академии «Вопреки» — фото ${i + 1}" loading="lazy" draggable="false"></div>`).join('')}</div>
  <div class="wrap"><div class="sl-ctrl"><span class="count" id="ccount">01 / ${pad2(CHAMPS.length)}</span><div class="bar"><i id="cbar"></i></div><div class="arrows"><button class="arr" type="button" id="cprev" aria-label="Назад">${AL}</button><button class="arr" type="button" id="cnext" aria-label="Вперёд">${AR}</button></div></div></div>
 </section>
 
@@ -355,7 +355,7 @@ function coachCard(c, dirName, i) {
 <div class="cm-scroll">
  <div class="cm-role">${c.r} · ${dirName}</div>
  <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}
-${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map(p => `<p>${p}</p>`).join('')}</div>`).join('') : '<div class="cm-s"><p class="mute">Описание опыта и достижений тренера скоро появится.</p></div>'}
+${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map(p => `<p>${p}</p>`).join('')}</div>`).join('') : ''}
  <button class="btn btn-p" type="button" data-book="${attr(dirName)}" data-request="Тренер: ${attr(c.n)}">Записаться к тренеру ${AR}</button>
 </div>`;
   return `<div class="co rv d${i % 4}" role="button" tabindex="0" data-coach style="${cropStyle}" aria-label="${attr(c.n)} — подробнее о тренере"><span class="co-more">Подробнее +</span>${photo}<div class="c"><div class="role">${c.r}</div><h3 class="co-n">${c.n}</h3>${c.note ? `<p class="co-note">${c.note}</p>` : ''}</div><span class="bord"></span><template>${bio}</template></div>`;
@@ -365,8 +365,8 @@ function photoGallery(k) {
   const photos = PHOTO_GALLERIES[k];
   if (!photos?.length) return '';
   return `<section class="sec photo-section" id="photos" style="padding-top:0"><div class="wrap">
- ${secHead('В объективе', 'Тренировки<br><span class="gtext">и жизнь академии</span>', `<p class="mute" style="max-width:360px">${photos.length} фото · Нажмите на фотографию, чтобы посмотреть её целиком.</p>`)}
- <div class="photo-wall" data-gallery aria-label="Фотографии: ${D[k].name}">${photos.map((p, i) => `<button class="photo-item" type="button" data-gallery-item="${i}" aria-label="Открыть фото ${i + 1} из ${photos.length}"><img src="${img(p.src)}" width="${p.width}" height="${p.height}" alt="${D[k].name} в академии «Вопреки» — фото ${i + 1}" loading="lazy" decoding="async"><span aria-hidden="true">${pad2(i + 1)} ${AR}</span></button>`).join('')}</div>
+ <div class="sec-head"><h2 class="h h2">Фотографии</h2><p class="mute">Нажмите на фото, чтобы открыть целиком.</p></div>
+ <div class="photo-wall" data-gallery aria-label="Фотографии: ${D[k].name}">${photos.map((p, i) => `<button class="photo-item" type="button" data-gallery-item="${i}" aria-label="Открыть фото ${i + 1} из ${photos.length}"><img src="${img(p.src)}" width="${p.width}" height="${p.height}" alt="${D[k].name} в академии «Вопреки» — фото ${i + 1}" loading="lazy" decoding="async"></button>`).join('')}</div>
 </div></section>`;
 }
 
@@ -385,7 +385,7 @@ function directionPage(k) {
   <div class="c4 t12 side">${d.kpi.map(([b, s]) => `<div class="kpi"><b>${b}</b><small>${s}</small></div>`).join('')}</div>
  </div></div>
 </section>
-<nav class="subnav" aria-label="Разделы страницы"><div class="wrap">${[['adv', 'Преимущества'], ...(d.levels ? [['levels', 'Уровни']] : []), ['sched', 'Расписание'], ['price', 'Стоимость'], ['coaches', 'Тренеры'], ...(PHOTO_GALLERIES[k] ? [['photos', 'Фотографии']] : [])].map(([a, t]) => `<a href="#${a}">${t}</a>`).join('')}<button class="btn btn-p btn-sm" type="button" data-book="${d.name}">Записаться</button></div></nav>
+<nav class="subnav" aria-label="Разделы страницы"><div class="wrap">${[['adv', 'Преимущества'], ...(d.levels ? [['levels', 'Уровни']] : []), ['sched', 'Расписание'], ['price', 'Стоимость'], ['coaches', 'Тренеры'], ...(PHOTO_GALLERIES[k] ? [['photos', 'Фотографии']] : [])].map(([a, t]) => `<a href="#${a}">${t}</a>`).join('')}</div></nav>
 
 <section class="sec" id="adv"><div class="wrap">
  ${secHead('Почему у нас', 'Преимущества', `<p class="mute rv d2" style="max-width:440px">${d.about}</p>`)}
@@ -400,7 +400,7 @@ ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="
 
 <section class="sec" id="price"><div class="wrap">
  ${secHead('Абонементы и аренда', 'Стоимость')}
- <div class="pcards">${d.prices.map((p, i) => `<div class="pc${p.hl ? ' hl' : ''} rv d${i % 3}"><div><h3 class="h4t">${p.t}</h3></div><div class="sub">${p.s}</div><ul>${p.l.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>${p.n ? `<small class="mute">${p.n}</small>` : ''}<button class="btn btn-o btn-sm" type="button" data-book="${d.name}">Записаться ${AR}</button></div>`).join('')}</div>
+ <div class="pcards">${d.prices.map((p, i) => `<div class="pc${p.hl ? ' hl' : ''} rv d${i % 3}"><div><h3 class="h4t">${p.t}</h3></div><div class="sub">${p.s}</div><ul>${p.l.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>${p.n ? `<small class="mute">${p.n}</small>` : ''}<button class="btn btn-o btn-sm" type="button" data-book="${d.name}" data-request="${attr(p.t)}">${p.action || 'Записаться'} ${AR}</button></div>`).join('')}</div>
 </div></section>
 
 <section class="sec" id="coaches" style="padding-top:0"><div class="wrap">
@@ -408,7 +408,7 @@ ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="
  <div class="coaches">${d.coaches.map((c, i) => coachCard(c, d.name, i)).join('')}</div>
 </div></section>
 ${photoGallery(k)}
-${contactsSection()}`;
+${contactsSection(true, k === 'tennis' ? 'Большой теннис' : d.name)}`;
 
   const titles = { padel: 'Падел в Краснодаре — корты, тренировки и турниры', football: 'Футбольная секция для детей с 4 лет в Краснодаре', tennis: 'Большой теннис для детей и взрослых в Краснодаре', swim: 'Плавание и бассейн 25 м в Краснодаре', gym: 'Функциональный зал и ОФП в Краснодаре' };
   return layout({
@@ -420,15 +420,15 @@ ${contactsSection()}`;
 /* =========================================================
    УСЛУГИ, НОВОСТИ, КОНТАКТЫ
    ========================================================= */
-const miniHero = (crumb, title, lead, im) => `<section class="p-hero mini"><div class="bg" style="background-image:url('${img(im)}')"></div><div class="wrap"><nav class="crumbs" aria-label="Хлебные крошки"><a href="${u('')}">Главная</a> / ${crumb}</nav>${hTitle(title)}<p class="lead">${lead}</p></div></section>`;
+const miniHero = (crumb, title, lead, im, actions = '') => `<section class="p-hero mini"><div class="bg" style="background-image:url('${img(im)}')"></div><div class="wrap"><nav class="crumbs" aria-label="Хлебные крошки"><a href="${u('')}">Главная</a> / ${crumb}</nav>${hTitle(title)}<p class="lead">${lead}</p>${actions}</div></section>`;
 
 function servicesPage() {
   at(1);
   const body = miniHero('Услуги', ['Услуги', 'и аренда'], 'Корты, поля, массаж, тейпирование, кафе и магазин — всё на одной территории академии.', '2025/03/IMG_4927-scaled.jpg') + `
 <nav class="subnav" aria-label="Услуги"><div class="wrap">${SERV.map(x => `<a href="#sv-${x.id}">${x.t}</a>`).join('')}<button class="btn btn-p btn-sm" type="button" data-book="Аренда">Забронировать</button></div></nav>
-<section class="sec"><div class="wrap"><div class="svlist">${SERV.map((x, i) => `
+<section class="sec"><div class="wrap"><div class="svlist">${SERV.map(x => `
  <article class="sv rv" id="sv-${x.id}">
-  <div class="sv-im">${x.img ? `<img src="${img(x.img)}" alt="${x.t}" loading="lazy">` : `<div class="sv-ph">${ico(x.ic)}</div>`}<span class="sv-n">0${i + 1}</span></div>
+  <div class="sv-im">${x.img ? `<img src="${img(x.img)}" alt="${x.t}" loading="lazy">` : `<div class="sv-ph">${ico(x.ic)}</div>`}</div>
   <div class="sv-c">
    <h2 class="h h3">${x.t}</h2><p class="mute">${x.p}</p>
    ${x.f ? `<div class="sv-f">${x.f.map(t => `<span class="chip">${t}</span>`).join('')}</div>` : ''}
@@ -446,7 +446,9 @@ function servicesPage() {
 }
 
 function newsCard(n, cls = '', excerpt = true) {
-  return `<a class="nw rv ${cls}" href="${u('news/' + n.slug + '/')}" data-cat="${n.cat}"><div class="im"><img src="${img(n.img)}" alt="" loading="lazy"></div><div class="meta"><span class="chip">${n.cat}</span><time datetime="${n.date.split('.').reverse().join('-')}">${n.date}</time></div><h3 class="nw-t">${n.title}</h3>${excerpt ? `<p class="mute" style="font-size:14px">${strip(n.text[0]).slice(0, 110)}…</p>` : ''}</a>`;
+  const intro = strip(n.text[0]);
+  const preview = intro.length > 110 ? intro.slice(0, 111).replace(/\s+\S*$/, '').replace(/[.,:;!—–-]+$/, '') + '…' : intro;
+  return `<a class="nw rv ${cls}" href="${u('news/' + n.slug + '/')}" data-cat="${n.cat}"><div class="im"><img src="${img(n.img)}" alt="" loading="lazy"></div><div class="meta"><span class="chip">${n.cat}</span><time datetime="${n.date.split('.').reverse().join('-')}">${n.date}</time></div><h3 class="nw-t">${n.title}</h3>${excerpt ? `<p class="mute" style="font-size:14px">${preview}</p>` : ''}</a>`;
 }
 
 function newsPage() {
@@ -490,7 +492,8 @@ function newsItem(n) {
 
 function contactsPage() {
   at(1);
-  const body = miniHero('Контакты', ['Контакты', 'и запись'], `${SITE.address}. Ежедневно ждём на тренировках — звоните, пишите или оставьте заявку.`, '2026/06/футбол8.jpg') + `<div style="height:clamp(56px,7vw,100px)"></div>` + contactsSection(false);
+  const body = miniHero('Контакты', ['Контакты', 'и запись'], `${SITE.address}`, '2026/06/футбол8.jpg',
+    `<div class="contact-actions"><a class="btn btn-p" href="${SITE.phoneHref}">Позвонить ${SITE.phone}</a><a class="btn btn-o" href="${SITE.mapLink}" target="_blank" rel="noopener">Открыть карту ${AR}</a></div>`) + `<div style="height:clamp(56px,7vw,100px)"></div>` + contactsSection(false);
   return layout({
     path: 'contacts/index.html', depth: 1, active: 'contacts', title: 'Контакты и запись на тренировку | Академия «Вопреки»',
     description: `Академия «Вопреки»: ${SITE.address}. Телефон ${SITE.phone}, ${SITE.email}. Запись на пробную тренировку.`, image: '2026/06/футбол8.jpg', body
