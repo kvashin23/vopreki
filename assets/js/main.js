@@ -152,6 +152,18 @@
 
   /* ---------- подменю раздела: подсветка текущего блока ---------- */
   const sub = $$('.subnav a[href^="#"]');
+  // Явно прокручиваем документ: переход работает и при повторном выборе
+  // того же якоря, и когда браузер оставил прокрутку во вложенном контейнере.
+  sub.forEach(a => a.addEventListener('click', e => {
+    const target = document.getElementById(a.hash.slice(1));
+    if (!target || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const headerHeight = hdr.getBoundingClientRect().height;
+    const navHeight = a.closest('.subnav').getBoundingClientRect().height;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    if (location.hash !== a.hash) history.pushState(null, '', a.hash);
+    window.scrollTo({ top: Math.max(0, scrollY + target.getBoundingClientRect().top - headerHeight - navHeight - Math.max(16, margin)), behavior: reduced ? 'instant' : 'smooth' });
+  }));
   if (sub.length && 'IntersectionObserver' in window) {
     const so = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
@@ -199,7 +211,7 @@
     open(cm);
     const sc = $('.cm-scroll', cm); if (sc) sc.scrollTop = 0;
   };
-  const galleryItems = $$('.gal-item');
+  let galleryItems = [];
   let galleryIndex = 0, galleryFocus = null;
   const showGalleryImage = () => {
     const source = galleryItems[galleryIndex]?.querySelector('img');
@@ -209,10 +221,12 @@
     $('#gv-caption').textContent = source.alt;
     $('#gv-count').textContent = `${galleryIndex + 1} / ${galleryItems.length}`;
   };
-  const openGallery = index => {
+  const openGallery = item => {
+    const group = item.closest('[data-gallery], .gal');
+    galleryItems = group ? $$('[data-gallery-item]', group) : [item];
     if (!galleryItems.length) return;
     galleryFocus = document.activeElement;
-    galleryIndex = index;
+    galleryIndex = galleryItems.indexOf(item);
     showGalleryImage();
     gv.hidden = false;
     document.body.classList.add('lock');
@@ -231,7 +245,7 @@
 
   document.addEventListener('click', e => {
     const galleryItem = e.target.closest('[data-gallery-item]');
-    if (galleryItem) { openGallery(+galleryItem.dataset.galleryItem); return; }
+    if (galleryItem) { openGallery(galleryItem); return; }
     if (e.target.closest('[data-gallery-close]') || e.target === gv) { closeGallery(); return; }
     if (e.target.closest('[data-gallery-prev]')) { moveGallery(-1); return; }
     if (e.target.closest('[data-gallery-next]')) { moveGallery(1); return; }

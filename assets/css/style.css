@@ -580,6 +580,16 @@ html.has-subnav{scroll-padding-top:calc(var(--hdr) + 72px)}
 /* 5. Кнопка в карточке «Подберём удобное время» — по центру высоты */
 .pc.req .btn{margin-top:0;align-self:center}
 
+/* Фотографии сохраняют исходные пропорции; каждая галерея листается отдельно. */
+.photo-wall{columns:4 240px;column-gap:16px}
+.photo-item{position:relative;display:inline-block;width:100%;margin:0 0 16px;vertical-align:top;break-inside:avoid;border-radius:18px;overflow:hidden;background:var(--g2);cursor:zoom-in}
+.photo-item img{width:100%;height:auto;display:block}
+.photo-item>span{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:12px;border-radius:99px;padding:8px 12px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;pointer-events:none}
+.photo-item>span svg{width:16px;height:16px;transform:rotate(-45deg)}
+.photo-item:hover>span,.photo-item:focus-visible>span{background:#fff;color:#000}
+@media(max-width:640px){.photo-wall{columns:2;column-gap:10px}.photo-item{margin-bottom:10px;border-radius:12px}.photo-item>span{right:8px;bottom:8px;padding:6px 9px}}
+@media(max-width:380px){.photo-wall{columns:1}}
+
 /* Читаемые карточки и формы на узких экранах. */
 .hero-location{font-size:13px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.8);margin-bottom:18px}
 .hero.paused .pager button.on i{animation-play-state:paused}

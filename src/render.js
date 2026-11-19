@@ -6,6 +6,7 @@ import { SITE, I, D, BIO, NEWS, SERV, SLIDES, CHAMPS, DIR_CARDS, HOME_SERV, LEVE
 import privacyDoc from './legal/privacy.js';
 import consentDoc from './legal/consent.js';
 import adsConsentDoc from './legal/ads-consent.js';
+import { PHOTO_GALLERIES } from './gallery-data.js';
 const LEGAL_HTML = { privacy: privacyDoc, consent: consentDoc, 'ads-consent': adsConsentDoc };
 
 /* ---------- константы и помощники ---------- */
@@ -360,6 +361,15 @@ ${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map
   return `<div class="co rv d${i % 4}" role="button" tabindex="0" data-coach style="${cropStyle}" aria-label="${attr(c.n)} — подробнее о тренере"><span class="co-more">Подробнее +</span>${photo}<div class="c"><div class="role">${c.r}</div><h3 class="co-n">${c.n}</h3>${c.note ? `<p class="co-note">${c.note}</p>` : ''}</div><span class="bord"></span><template>${bio}</template></div>`;
 }
 
+function photoGallery(k) {
+  const photos = PHOTO_GALLERIES[k];
+  if (!photos?.length) return '';
+  return `<section class="sec photo-section" id="photos" style="padding-top:0"><div class="wrap">
+ ${secHead('В объективе', 'Тренировки<br><span class="gtext">и жизнь академии</span>', `<p class="mute" style="max-width:360px">${photos.length} фото · Нажмите на фотографию, чтобы посмотреть её целиком.</p>`)}
+ <div class="photo-wall" data-gallery aria-label="Фотографии: ${D[k].name}">${photos.map((p, i) => `<button class="photo-item" type="button" data-gallery-item="${i}" aria-label="Открыть фото ${i + 1} из ${photos.length}"><img src="${img(p.src)}" width="${p.width}" height="${p.height}" alt="${D[k].name} в академии «Вопреки» — фото ${i + 1}" loading="lazy" decoding="async"><span aria-hidden="true">${pad2(i + 1)} ${AR}</span></button>`).join('')}</div>
+</div></section>`;
+}
+
 function directionPage(k) {
   at(1);
   const d = D[k];
@@ -375,7 +385,7 @@ function directionPage(k) {
   <div class="c4 t12 side">${d.kpi.map(([b, s]) => `<div class="kpi"><b>${b}</b><small>${s}</small></div>`).join('')}</div>
  </div></div>
 </section>
-<nav class="subnav" aria-label="Разделы страницы"><div class="wrap">${[['adv', 'Преимущества'], ...(d.levels ? [['levels', 'Уровни']] : []), ['sched', 'Расписание'], ['price', 'Стоимость'], ['coaches', 'Тренеры']].map(([a, t]) => `<a href="#${a}">${t}</a>`).join('')}<button class="btn btn-p btn-sm" type="button" data-book="${d.name}">Записаться</button></div></nav>
+<nav class="subnav" aria-label="Разделы страницы"><div class="wrap">${[['adv', 'Преимущества'], ...(d.levels ? [['levels', 'Уровни']] : []), ['sched', 'Расписание'], ['price', 'Стоимость'], ['coaches', 'Тренеры'], ...(PHOTO_GALLERIES[k] ? [['photos', 'Фотографии']] : [])].map(([a, t]) => `<a href="#${a}">${t}</a>`).join('')}<button class="btn btn-p btn-sm" type="button" data-book="${d.name}">Записаться</button></div></nav>
 
 <section class="sec" id="adv"><div class="wrap">
  ${secHead('Почему у нас', 'Преимущества', `<p class="mute rv d2" style="max-width:440px">${d.about}</p>`)}
@@ -397,6 +407,7 @@ ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="
  ${secHead('Команда', 'Тренерский<br><span class="gtext">состав</span>')}
  <div class="coaches">${d.coaches.map((c, i) => coachCard(c, d.name, i)).join('')}</div>
 </div></section>
+${photoGallery(k)}
 ${contactsSection()}`;
 
   const titles = { padel: 'Падел в Краснодаре — корты, тренировки и турниры', football: 'Футбольная секция для детей с 4 лет в Краснодаре', tennis: 'Большой теннис для детей и взрослых в Краснодаре', swim: 'Плавание и бассейн 25 м в Краснодаре', gym: 'Функциональный зал и ОФП в Краснодаре' };
