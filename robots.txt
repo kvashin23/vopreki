@@ -1,4 +1,11 @@
 User-agent: *
-Allow: /
+Disallow: /src/
+Disallow: /tools/
+
+User-agent: Yandex
+Disallow: /src/
+Disallow: /tools/
+Allow: /assets/
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&fbclid&roistat
 
 Sitemap: https://xn--80aaghfbtclgs0ano5t.xn--p1ai/sitemap.xml

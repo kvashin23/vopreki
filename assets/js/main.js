@@ -380,26 +380,43 @@
     f.addEventListener('submit', async e => {
       e.preventDefault();
       if (!validate()) return;
-      const data = { dir: f.elements.dir.value, request: f.elements.request.value, name: f.elements.name.value.trim(), phone: phone.value, page: location.pathname };
-      const endpoint = f.dataset.endpoint;
-      if (!endpoint) {
-        // Обработчик заявок не настроен — открываем письмо администратору
-        const body = `Направление: ${data.dir}\nЗапрос: ${data.request || 'Запись в академию'}\nИмя: ${data.name}\nТелефон: ${data.phone}\nСтраница: ${location.href}`;
-        const href = `mailto:${f.dataset.email}?subject=${encodeURIComponent('Заявка с сайта: ' + data.dir)}&body=${encodeURIComponent(body)}`;
-        const status = $('.mail-status', f);
-        status.textContent = 'Письмо подготовлено. Отправьте его в почтовом приложении. Если приложение не открылось, ';
-        const link = document.createElement('a'); link.href = href; link.textContent = 'откройте письмо ещё раз'; status.append(link, ' или позвоните по номеру выше.');
-        status.hidden = false;
-        location.href = href;
-        return;
-      }
+      const data = { dir: f.elements.dir.value, request: f.elements.request.value, name: f.elements.name.value.trim(), phone: phone.value };
+      const done = () => {
+        f.classList.add('sent'); f.reset(); f.elements.dir.dispatchEvent(new Event('change'));
+        if (window.ym && metrikaId) window.ym(metrikaId, 'reachGoal', 'lead');
+      };
+      // боты заполняют скрытое поле — делаем вид, что всё отправилось
+      if (f.elements.company_website.value) return done();
+      const message = [`Направление: ${data.dir}`, data.request && `Запрос: ${data.request}`, `Имя: ${data.name}`, `Телефон: ${data.phone}`].filter(Boolean).join('\n');
+      // Ключ Приёмной: на тестовых адресах *.devnuts.ru — test, на боевом домене — prod
+      const key = /(^|\.)devnuts\.ru$|^localhost$|^127\./.test(location.hostname) ? f.dataset.keyTest : f.dataset.keyProd;
       const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Отправляем…';
       try {
-        const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(15000) });
-        if (!r.ok) throw new Error(r.status);
-        f.classList.add('sent'); f.reset(); f.elements.dir.dispatchEvent(new Event('change'));
-      } catch {
-        fail('Не получилось отправить заявку. Позвоните нам: +7 918 189-51-17');
+        if (!f.dataset.api || !key) throw new Error('не задан ключ Приёмной');
+        const body = new FormData();
+        body.append('site', key);
+        body.append('form', f.dataset.formKey || 'main');
+        body.append('tag', data.dir);
+        body.append('page', location.href);
+        body.append('company_website', '');
+        body.append('name', data.name);
+        body.append('phone', data.phone);
+        body.append('direction', data.dir);
+        if (data.request) body.append('request', data.request);
+        body.append('message', message);
+        const r = await fetch(f.dataset.api, { method: 'POST', body, signal: AbortSignal.timeout(15000) });
+        const answer = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(answer.error || `HTTP ${r.status}`);
+        done();
+      } catch (e) {
+        console.warn('Заявка не ушла в Приёмную:', e);
+        // Запасной путь — WhatsApp администратора с готовым текстом
+        const href = `${f.dataset.wa}?text=${encodeURIComponent('Здравствуйте! Заявка с сайта академии «Вопреки».\n' + message)}`;
+        const status = $('.mail-status', f);
+        status.textContent = 'Не получилось отправить заявку с сайта. ';
+        const link = document.createElement('a'); link.href = href; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Отправьте её в WhatsApp';
+        status.append(link, ' — текст уже готов, — или позвоните по номеру выше.');
+        status.hidden = false;
       } finally { btn.disabled = false; btn.innerHTML = label; }
     });
   });

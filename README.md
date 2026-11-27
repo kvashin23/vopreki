@@ -55,11 +55,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1
 
 ## Форма записи
 
-По умолчанию заявка открывает письмо на `vopreki.academy@gmail.com`. Чтобы заявки приходили автоматически, например в Telegram или CRM, укажите адрес обработчика в `SITE.formEndpoint` (`src/data.js`) и пересоберите сайт. Форма отправляет `POST` с JSON `{ dir, name, phone, page }`.
-
-Токен Telegram-бота нельзя класть в файлы сайта: его увидит любой посетитель. Нужен серверный обработчик, например облачная функция.
+Заявки уходят в «Приёмную» агентства (https://feedback.nuts-agency.ru, клиент «академиявопреки.рф»), она пересылает их с no-reply@nuts-agency.ru на vopreki.academy@mail.ru. Ключи сайтов — `SITE.feedback.test` (для *.devnuts.ru) и `SITE.feedback.prod` (боевой домен) в `src/data.js`; ключ работает только на доменах, указанных у сайта в Приёмной. Без ключа или при ошибке форма предлагает отправить заявку в WhatsApp с готовым текстом. При успешной отправке в Метрику уходит цель `lead`.
 
 ## Публикация
+
+**Боевой сайт (академиявопреки.рф, SpaceWeb, Apache):** в `public_html` выкладываются собранные страницы, `assets/`, `sitemap.xml`, `robots.txt`, `404.html` и `.htaccess` (https, 301 со старых адресов WordPress, кеш). `src/`, `tools/`, `.docs/` не выкладываются.
 
 **Vercel:** настройки уже в `vercel.json`. При каждом пуше в `main` Vercel запускает `node tools/build.mjs --out dist` и публикует папку `dist` (страницы и `assets/`, без `src/` и `tools/`). В настройках проекта ничего менять не нужно.
 

@@ -593,7 +593,7 @@ html.has-subnav{scroll-padding-top:calc(var(--hdr) + 72px)}
 .contact-actions{display:flex;flex-wrap:wrap;gap:12px}
 
 /* Читаемые карточки и формы на узких экранах. */
-.hero-location{font-size:13px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.8);margin-bottom:18px}
+.hero-location{font-family:inherit;line-height:1.4;font-size:13px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.8);margin-bottom:18px}
 .hero.paused .pager button.on i{animation-play-state:paused}
 .hero-pause{font-size:22px;flex:none}
 .dir.mid{min-height:340px}
@@ -634,3 +634,4 @@ footer a{overflow-wrap:anywhere}
   .cookie-b .btn{padding:0 14px;font-size:12px}
   .mnav-b{flex-direction:column;align-items:flex-start}
 }
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}

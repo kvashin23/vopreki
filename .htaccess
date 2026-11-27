@@ -1,0 +1,64 @@
+# Боевой сайт академиявопреки.рф на хостинге SpaceWeb (Apache 2.4).
+# Файл кладётся в public_html вместе с собранным сайтом.
+AddDefaultCharset utf-8
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# HTTPS и домен без www
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://xn--80aaghfbtclgs0ano5t.xn--p1ai%{REQUEST_URI} [R=301,L,NE]
+
+# Служебные файлы и исходники не отдаём
+RewriteRule ^(src|tools|\.git|\.docs|\.claude)(/|$) - [R=404,L]
+RewriteRule ^(README\.md|package\.json|vercel\.json|\.drone\.yml|\.gitignore|\.gitattributes)$ - [R=404,L]
+
+# Старые адреса WordPress → новые разделы (301)
+RewriteRule ^футбол/?$ /football/ [R=301,L]
+RewriteRule ^теннис/?$ /tennis/ [R=301,L]
+RewriteRule ^падел-теннис/?$ /padel/ [R=301,L]
+RewriteRule ^плавание/?$ /swim/ [R=301,L]
+RewriteRule ^функциональныи-зал/?$ /gym/ [R=301,L]
+RewriteRule ^услуги/?$ /services/ [R=301,L]
+RewriteRule ^новости/юные-футболисты-академии-вопреки-п-2-2/?$ /news/padel-family/ [R=301,L]
+RewriteRule ^новости/юные-футболисты-академии-вопреки-п-2-2-2/?$ /news/spartakiada-kubani-tennis/ [R=301,L]
+RewriteRule ^новости(/.*)?$ /news/ [R=301,L]
+# Прочие адреса WordPress
+RewriteRule ^(wp-admin|wp-login\.php|xmlrpc\.php|feed|comments/feed)(/.*)?$ - [R=410,L]
+RewriteRule ^index\.php$ / [R=301,L]
+
+# Адреса без слеша на конце → со слешем (как в sitemap и canonical)
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+# /index.html → /
+RewriteCond %{THE_REQUEST} \s/(.*/)?index\.html[\s?]
+RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript image/svg+xml font/ttf
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresDefault "access plus 1 hour"
+ExpiresByType text/html "access plus 0 seconds"
+# CSS и JS подключаются с ?v=хеш — можно кешировать надолго
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType text/javascript "access plus 1 year"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 month"
+ExpiresByType font/ttf "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

@@ -42,6 +42,40 @@ const at = depth => { R = '../'.repeat(depth); };
 const u = p => (R + p) || './';
 const url = p => SITE.url.replace(/\/$/, '') + '/' + p;
 
+/* ---------- микроразметка schema.org ---------- */
+const ORG_ID = () => url('#org');
+const orgLd = () => ({
+  '@type': 'SportsClub', '@id': ORG_ID(), name: 'Спортивная академия «Вопреки»', alternateName: ['Вопреки', 'Академия Вопреки'],
+  url: url(''), logo: url('assets/img/logo.svg'), image: imgAbs(SLIDES[0].img),
+  description: 'Спортивная академия в Краснодаре: падел, футбол для детей с 4 лет, большой теннис, бассейн 25 м и функциональный зал. Аренда кортов и футбольных полей.',
+  telephone: SITE.phone.replace(/[^\d+]/g, ''), email: SITE.email, priceRange: '₽₽',
+  address: { '@type': 'PostalAddress', streetAddress: 'ул. Невкипелого, 24/4', addressLocality: 'Краснодар', addressRegion: 'Краснодарский край', addressCountry: 'RU' },
+  geo: { '@type': 'GeoCoordinates', latitude: SITE.geo.lat, longitude: SITE.geo.lng },
+  hasMap: SITE.mapLink,
+  ...(SITE.openingHours?.length ? { openingHours: SITE.openingHours } : {}),
+  sameAs: [SITE.telegram, SITE.instagram, ...D.padel.socials.map(s => s[2])],
+  ...(SITE.legalName ? { legalName: SITE.legalName } : {}), ...(SITE.inn ? { taxID: SITE.inn } : {}),
+  sport: ['Падел', 'Футбол', 'Большой теннис', 'Плавание', 'Функциональный тренинг']
+});
+const crumbsLd = items => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [['Главная', ''], ...items].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(p) }))
+});
+// '5 700 ₽/мес' → цена; '6 000–9 000 ₽' → диапазон; 'по запросу' и т. п. → без цены
+const offerLd = (name, priceText) => {
+  const nums = (String(priceText).match(/\d[\d\s ]*/g) || []).map(n => +n.replace(/\D/g, '')).filter(Boolean);
+  if (!nums.length || /\//.test(priceText.replace(/₽\/(мес|час|ч|банка|мяч)/g, ''))) return null;
+  const o = { '@type': 'Offer', name, priceCurrency: 'RUB', description: strip(priceText) };
+  if (nums.length === 1) o.price = nums[0];
+  else o.priceSpecification = { '@type': 'PriceSpecification', minPrice: Math.min(...nums), maxPrice: Math.max(...nums), priceCurrency: 'RUB' };
+  return o;
+};
+const serviceLd = (name, description, offers, extra = {}) => ({
+  '@type': 'Service', name, description: strip(description), provider: { '@id': ORG_ID() },
+  areaServed: { '@type': 'City', name: 'Краснодар' }, ...extra,
+  ...(offers.filter(Boolean).length ? { offers: offers.filter(Boolean) } : {})
+});
+
 /* ---------- типографика: неразрывный пробел после коротких слов («с вами», «в Краснодаре») ---------- */
 const SHORT = /(^|[\s(«—])(а|и|в|во|с|со|к|ко|о|об|у|на|по|за|от|до|из|не|ни|для|без|при|про|над|под|что|как|это)\s+(?=[^\s<])/gi;
 const typo = html => html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)/g)
@@ -51,7 +85,7 @@ const typo = html => html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/sty
   .join('');
 
 /* ---------- каркас страницы ---------- */
-function layout({ path, depth, title, description, image, active = '', body, htmlClass = '', jsonld = '' }) {
+function layout({ path, depth, title, description, image, active = '', body, htmlClass = '', ld = [], crumbs = null, ogType = 'website', published = '' }) {
   at(depth);
   const navL = DIRS.map(k => `<a href="${u(k + '/')}"${active === k ? ' class="on" aria-current="page"' : ''}>${k === 'gym' ? 'Функц. зал' : D[k].name}${k === 'padel' ? '<span class="new">NEW</span>' : ''}</a>`).join('');
   const navR = [['services', 'Услуги'], ['news', 'Новости'], ['contacts', 'Контакты']]
@@ -60,6 +94,8 @@ function layout({ path, depth, title, description, image, active = '', body, htm
   const ogImage = image ? imgAbs(image) : url('assets/img/holo.jpg');
   const bookDefault = D[active] ? D[active].name : '';
   const legalLinks = LEGAL.map(l => `<a href="${u(l.slug + '/')}">${l.short}</a>`).join('');
+  const graph = [orgLd(), ...(crumbs ? [crumbsLd(crumbs)] : []), ...ld];
+  const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 
   return typo(`<!doctype html>
 <html lang="ru"${htmlClass ? ` class="${htmlClass}"` : ''}>
@@ -68,15 +104,20 @@ function layout({ path, depth, title, description, image, active = '', body, htm
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${attr(description)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${canonical}">
-<meta property="og:type" content="website">
+${SITE.yandexVerification ? `<meta name="yandex-verification" content="${attr(SITE.yandexVerification)}">\n` : ''}${SITE.googleVerification ? `<meta name="google-site-verification" content="${attr(SITE.googleVerification)}">\n` : ''}<meta property="og:type" content="${ogType}">${published ? `\n<meta property="article:published_time" content="${published}">` : ''}
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="${attr(SITE.name)}">
 <meta property="og:title" content="${attr(title)}">
 <meta property="og:description" content="${attr(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${ogImage}">
+<meta property="og:image:alt" content="${attr(title)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${attr(title)}">
+<meta name="twitter:description" content="${attr(description)}">
+<meta name="twitter:image" content="${ogImage}">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="${R}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,7 +125,8 @@ function layout({ path, depth, title, description, image, active = '', body, htm
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
 <link rel="preload" href="${R}assets/fonts/phonk.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="${asset('assets/css/style.css')}">
-${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ''}</head>
+<script type="application/ld+json">${jsonld}</script>
+</head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891d0"/><stop offset="1" stop-color="#ee3c96"/></linearGradient></defs></svg>
@@ -120,7 +162,7 @@ ${body}
       <div class="c3 t6"><h5>Академия</h5><a href="${u('services/')}">Услуги и аренда</a><a href="${u('')}#champs">Наши чемпионы</a><a href="${u('news/')}">Новости</a><a href="${u('contacts/')}">Контакты</a></div>
       <div class="c3 t12"><h5>Связаться</h5><a href="${SITE.phoneHref}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><a href="${SITE.mapLink}" target="_blank" rel="noopener">${SITE.address}</a><a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram*</a></div>
     </div>
-    <div class="legal"><span>© ${new Date().getFullYear()} Спортивная академия «Вопреки». Все права защищены.</span><span>${legalLinks}</span></div>
+    <div class="legal"><span>© ${new Date().getFullYear()} Спортивная академия «Вопреки». ${SITE.legalName ? `${SITE.legalName}, ИНН ${SITE.inn}, ОГРНИП ${SITE.ogrnip}.` : 'Все права защищены.'}</span><span>${legalLinks}</span></div>
     <p class="meta-note">${SITE.metaNote}</p>
   </div>
 </footer>
@@ -134,7 +176,7 @@ ${body}
   <div class="box">
     <button class="x" type="button" data-close aria-label="Закрыть">✕</button>
     <h2 class="h h3" id="mt">Запись в академию</h2>
-    <p>${SITE.formEndpoint ? 'Оставьте контакты — поможем выбрать занятие и время.' : 'Подготовьте письмо администратору или позвоните нам, чтобы уточнить время и записаться.'}</p>
+    <p>Оставьте контакты — администратор перезвонит, поможет выбрать занятие и удобное время.</p>
     ${form('Отправить заявку', 'm')}
   </div>
 </div>
@@ -161,8 +203,10 @@ ${body}
 
 /* ---------- форма записи (одна разметка для модального окна и блока контактов) ---------- */
 function form(btn, id, direction = '') {
-  return `<form class="form" data-form data-endpoint="${attr(SITE.formEndpoint)}" data-email="${attr(SITE.email)}" novalidate>
+  const fb = SITE.feedback || {};
+  return `<form class="form" data-form data-api="${attr(fb.api || '')}" data-form-key="${attr(fb.form || 'main')}" data-key-test="${attr(fb.test || '')}" data-key-prod="${attr(fb.prod || '')}" data-wa="${attr(SITE.whatsapp)}" novalidate>
       <input type="hidden" name="request">
+      <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="form-context" data-request-summary hidden></p>
       <div class="form-field"><label for="${id}-dir">Направление или услуга</label>
       <select class="inp" name="dir" id="${id}-dir">${BOOK_OPTIONS.map(o => `<option${o === direction ? ' selected' : ''}>${o}</option>`).join('')}</select></div>
@@ -172,8 +216,8 @@ function form(btn, id, direction = '') {
       <input class="inp" name="phone" id="${id}-phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required></div>
       <label class="consent"><input type="checkbox" name="consent" required><span>Даю <a href="${u('consent/')}" target="_blank">согласие на обработку персональных данных</a> в соответствии с <a href="${u('privacy/')}" target="_blank">политикой</a></span></label>
       <p class="err" id="${id}-error" role="alert" hidden></p>
-      <button class="btn btn-k" type="submit">${SITE.formEndpoint ? btn : 'Подготовить письмо'} ${AR}</button>
-      ${!SITE.formEndpoint ? `<p class="form-help">Откроется почтовое приложение. Отправьте письмо, чтобы заявка дошла до администратора. Или <a href="${SITE.phoneHref}">позвоните ${SITE.phone}</a>.</p>` : ''}
+      <button class="btn btn-k" type="submit">${btn} ${AR}</button>
+      <p class="form-help">Или позвоните: <a href="${SITE.phoneHref}">${SITE.phone}</a></p>
       <div class="mail-status" role="status" hidden></div>
       <div class="ok" role="status">Заявка отправлена. Администратор свяжется с вами, чтобы уточнить детали.</div>
     </form>`;
@@ -217,9 +261,9 @@ function home() {
  ${SLIDES.map((s, i) => `<div class="slide${i ? '' : ' on'}" data-i="${i}"${i ? ' aria-hidden="true" inert' : ''}>
    <div class="bg" style="background-image:url('${img(s.img)}');background-position:${s.pos || 'center'}"></div>
    <div class="wrap in">
-     <div class="hero-location fade">Краснодар · Спортивная академия «Вопреки»</div>
+     <${i ? 'div' : 'h1'} class="hero-location fade">Спортивная академия «Вопреки» в Краснодаре</${i ? 'div' : 'h1'}>
      <div class="tags fade">${s.tags.map(chip).join('')}</div>
-     <${i ? 'p' : 'h1'} class="h h1 fit" style="--n:${SLN}">${s.h.map((t, j) => `<span><i class="${j === 1 ? 'gtext' : ''}">${t}</i></span>`).join('')}</${i ? 'p' : 'h1'}>
+     <${i ? 'p' : 'h2'} class="h h1 fit" style="--n:${SLN}">${s.h.map((t, j) => `<span><i class="${j === 1 ? 'gtext' : ''}">${t}</i></span>`).join('')}</${i ? 'p' : 'h2'}>
      <p class="lead fade">${s.lead}</p>
      <div class="row fade"><button class="btn btn-p" type="button" data-book="${D[s.k].name}" data-request="${s.b}: ${D[s.k].name}">${s.b} ${AR}</button><a class="btn btn-o" href="${u(s.k + '/')}">Подробнее</a></div>
    </div></div>`).join('')}
@@ -304,18 +348,12 @@ function home() {
 </div></section>
 ${contactsSection()}`;
 
-  const jsonld = JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'SportsActivityLocation', name: 'Спортивная академия «Вопреки»',
-    url: SITE.url, telephone: SITE.phone.replace(/[^\d+]/g, ''), email: SITE.email, image: imgAbs(SLIDES[0].img),
-    address: { '@type': 'PostalAddress', streetAddress: 'ул. Невкипелого, 24/4', addressLocality: 'Краснодар', addressCountry: 'RU' },
-    geo: { '@type': 'GeoCoordinates', latitude: SITE.geo.lat, longitude: SITE.geo.lng },
-    sameAs: [SITE.telegram, SITE.instagram]
-  });
+  const ld = [{ '@type': 'WebSite', '@id': url('#website'), url: url(''), name: SITE.name, inLanguage: 'ru-RU', publisher: { '@id': ORG_ID() } }];
 
   return layout({
-    path: 'index.html', depth: 0, title: 'Академия «Вопреки» — футбол, теннис, падел и бассейн в Краснодаре',
+    path: 'index.html', depth: 0, title: 'Спортивная академия «Вопреки» в Краснодаре — падел, футбол, теннис, бассейн',
     description: 'Спортивная академия «Вопреки», Краснодар: падел, футбол с 4 лет, большой теннис, бассейн 25 м и функциональный зал. Аренда кортов и полей, запись на тренировку.',
-    image: SLIDES[0].img, body, jsonld
+    image: SLIDES[0].img, body, ld
   });
 }
 
@@ -411,9 +449,13 @@ ${photoGallery(k)}
 ${contactsSection(true, k === 'tennis' ? 'Большой теннис' : d.name)}`;
 
   const titles = { padel: 'Падел в Краснодаре — корты, тренировки и турниры', football: 'Футбольная секция для детей с 4 лет в Краснодаре', tennis: 'Большой теннис для детей и взрослых в Краснодаре', swim: 'Плавание и бассейн 25 м в Краснодаре', gym: 'Функциональный зал и ОФП в Краснодаре' };
+  const offers = d.prices.flatMap(p => p.l.map(([a, b]) => offerLd(`${d.name} — ${p.t}: ${a}`, b)));
+  const coachesLd = d.coaches.map(c => ({ '@type': 'Person', name: c.n, jobTitle: `${c.r} — ${d.name}`, worksFor: { '@id': ORG_ID() }, ...(c.i ? { image: imgAbs(c.i) } : {}) }));
   return layout({
     path: `${k}/index.html`, depth: 1, active: k, htmlClass: 'has-subnav',
-    title: `${titles[k]} | Академия «Вопреки»`, description: strip(d.lead), image: d.img, body
+    title: `${titles[k]} | Академия «Вопреки»`, description: strip(d.lead), image: d.img, body,
+    crumbs: [[d.name, `${k}/`]],
+    ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd]
   });
 }
 
@@ -441,7 +483,8 @@ function servicesPage() {
     path: 'services/index.html', depth: 1, active: 'services', htmlClass: 'has-subnav',
     title: 'Услуги и аренда кортов и полей в Краснодаре | Академия «Вопреки»',
     description: 'Аренда падел-кортов, теннисных кортов и футбольных полей, настольный теннис, спортивный массаж, тейпирование, кафе и магазин экипировки. Цены.',
-    image: '2025/03/IMG_4927-scaled.jpg', body
+    image: '2025/03/IMG_4927-scaled.jpg', body, crumbs: [['Услуги', 'services/']],
+    ld: SERV.filter(x => x.g.length).map(x => serviceLd(x.t, x.p, x.g.flatMap(([h, rows]) => rows.map(([a, b]) => offerLd(`${x.t}: ${a}`, b))), { url: url(`services/#sv-${x.id}`) }))
   });
 }
 
@@ -461,8 +504,9 @@ function newsPage() {
  <div class="news" id="nlist">${NEWS.map(n => newsCard(n)).join('')}</div>
 </div></section>` + contactsSection();
   return layout({
-    path: 'news/index.html', depth: 1, active: 'news', title: 'Новости | Академия «Вопреки»',
-    description: 'Новости спортивной академии «Вопреки»: турниры по паделу и футболу, победы воспитанников, события клуба.', image: '2026/06/чемп5.jpg', body
+    path: 'news/index.html', depth: 1, active: 'news', title: 'Новости спортивной академии «Вопреки» в Краснодаре',
+    description: 'Новости спортивной академии «Вопреки»: турниры по паделу и теннису, победы воспитанников, события клуба в Краснодаре.', image: '2026/06/чемп5.jpg', body,
+    crumbs: [['Новости', 'news/']]
   });
 }
 
@@ -484,9 +528,15 @@ function newsItem(n) {
 </div></article>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h h2">Другие новости</h2></div>
  <div class="news">${others.map(x => newsCard(x)).join('')}</div></div></section>` + contactsSection();
+  const iso = n.date.split('.').reverse().join('-');
+  const full = strip(n.text.join(' '));
+  const desc = full.length > 160 ? full.slice(0, 158).replace(/\s+\S*$/, '').replace(/[.,:;!—–-]+$/, '') + '…' : full;
   return layout({
     path: `news/${n.slug}/index.html`, depth: 2, active: 'news', title: `${n.title} | Академия «Вопреки»`,
-    description: strip(n.text[0]).slice(0, 160), image: n.img, body
+    description: desc, image: n.img, body, ogType: 'article', published: iso,
+    crumbs: [['Новости', 'news/'], [n.title, `news/${n.slug}/`]],
+    ld: [{ '@type': 'NewsArticle', headline: n.title, description: desc, image: [imgAbs(n.img)], datePublished: iso, dateModified: iso,
+      author: { '@id': ORG_ID() }, publisher: { '@id': ORG_ID() }, mainEntityOfPage: url(`news/${n.slug}/`), articleSection: n.cat, inLanguage: 'ru-RU' }]
   });
 }
 
@@ -496,7 +546,8 @@ function contactsPage() {
     `<div class="contact-actions"><a class="btn btn-p" href="${SITE.phoneHref}">Позвонить ${SITE.phone}</a><a class="btn btn-o" href="${SITE.mapLink}" target="_blank" rel="noopener">Открыть карту ${AR}</a></div>`) + `<div style="height:clamp(56px,7vw,100px)"></div>` + contactsSection(false);
   return layout({
     path: 'contacts/index.html', depth: 1, active: 'contacts', title: 'Контакты и запись на тренировку | Академия «Вопреки»',
-    description: `Академия «Вопреки»: ${SITE.address}. Телефон ${SITE.phone}, ${SITE.email}. Запись на пробную тренировку.`, image: '2026/06/футбол8.jpg', body
+    description: `Академия «Вопреки»: ${SITE.address}. Телефон ${SITE.phone}, ${SITE.email}. Запись на пробную тренировку.`, image: '2026/06/футбол8.jpg', body,
+    crumbs: [['Контакты', 'contacts/']], ld: [{ '@type': 'ContactPage', url: url('contacts/'), name: 'Контакты академии «Вопреки»', about: { '@id': ORG_ID() } }]
   });
 }
 
@@ -567,6 +618,6 @@ export function pages(versions) {
   const locs = out.filter(p => p.path !== '404.html').map(p => url(p.path.replace(/index\.html$/, '')));
   for (const [from, to] of Object.entries(REDIRECTS)) out.push({ path: `${from}/index.html`, html: redirectPage(from, to) });
   out.push({ path: 'sitemap.xml', html: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs.map(l => `  <url><loc>${l}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n` });
-  out.push({ path: 'robots.txt', html: `User-agent: *\nAllow: /\n\nSitemap: ${url('sitemap.xml')}\n` });
+  out.push({ path: 'robots.txt', html: `User-agent: *\nDisallow: /src/\nDisallow: /tools/\n\nUser-agent: Yandex\nDisallow: /src/\nDisallow: /tools/\nAllow: /assets/\nClean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&fbclid&roistat\n\nSitemap: ${url('sitemap.xml')}\n` });
   return out;
 }
