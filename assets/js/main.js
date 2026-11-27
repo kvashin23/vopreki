@@ -396,7 +396,6 @@
         const body = new FormData();
         body.append('site', key);
         body.append('form', f.dataset.formKey || 'main');
-        body.append('tag', data.dir);
         body.append('page', location.href);
         body.append('company_website', '');
         body.append('name', data.name);
