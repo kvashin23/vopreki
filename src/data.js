@@ -32,8 +32,8 @@ export const SITE = {
   feedback: {
     api: 'https://feedback.nuts-agency.ru/api/submit/',
     form: 'main',
-    test: '',
-    prod: '',
+    test: 'pk_D0lckMHcipppwN6X',
+    prod: 'pk_VrN4cwmYQw0YbVo2',
   },
   // Коды подтверждения прав в Яндекс.Вебмастере и Google Search Console (content из meta-тега)
   yandexVerification: '',
