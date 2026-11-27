@@ -59,7 +59,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1
 
 ## Публикация
 
-**Боевой сайт (академиявопреки.рф, SpaceWeb, Apache):** в `public_html` выкладываются собранные страницы, `assets/`, `sitemap.xml`, `robots.txt`, `404.html` и `.htaccess` (https, 301 со старых адресов WordPress, кеш). `src/`, `tools/`, `.docs/` не выкладываются.
+**Боевой сайт (академиявопреки.рф, SpaceWeb, Apache):** в `public_html` выкладываются собранные страницы, `assets/`, `sitemap.xml`, `robots.txt`, `404.html` и `.htaccess` (https, 301 со старых адресов WordPress, кеш). `src/`, `tools/`, `.docs/` не выкладываются. Выкладка: `sh tools/deploy-sweb.sh` (Git Bash; SSH-ключ и хост `sweb-vopreki` — см. комментарий в скрипте; SSH в панели SpaceWeb включается на 24 часа). Старый WordPress сохранён на сервере в `~/wp_backup_2026-11-27/` (файлы; база данных не тронута).
 
 **Vercel:** настройки уже в `vercel.json`. При каждом пуше в `main` Vercel запускает `node tools/build.mjs --out dist` и публикует папку `dist` (страницы и `assets/`, без `src/` и `tools/`). В настройках проекта ничего менять не нужно.
 

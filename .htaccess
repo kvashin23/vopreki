@@ -8,9 +8,13 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
-# HTTPS и домен без www
-RewriteCond %{HTTPS} !=on [OR]
-RewriteCond %{HTTP_HOST} ^www\. [NC]
+# HTTPS и домен без www. На SpaceWeb перед Apache стоит nginx: признак HTTPS приходит заголовком HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:HTTPS} !=on [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https [NC]
+RewriteCond %{HTTP_HOST} ^(www\.)?xn--80aaghfbtclgs0ano5t\.xn--p1ai$ [NC]
+RewriteRule ^ https://xn--80aaghfbtclgs0ano5t.xn--p1ai%{REQUEST_URI} [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^www\.xn--80aaghfbtclgs0ano5t\.xn--p1ai$ [NC]
 RewriteRule ^ https://xn--80aaghfbtclgs0ano5t.xn--p1ai%{REQUEST_URI} [R=301,L,NE]
 
 # Служебные файлы и исходники не отдаём
@@ -18,25 +22,27 @@ RewriteRule ^(src|tools|\.git|\.docs|\.claude)(/|$) - [R=404,L]
 RewriteRule ^(README\.md|package\.json|vercel\.json|\.drone\.yml|\.gitignore|\.gitattributes)$ - [R=404,L]
 
 # Старые адреса WordPress → новые разделы (301)
-RewriteRule ^футбол/?$ /football/ [R=301,L]
-RewriteRule ^теннис/?$ /tennis/ [R=301,L]
-RewriteRule ^падел-теннис/?$ /padel/ [R=301,L]
-RewriteRule ^плавание/?$ /swim/ [R=301,L]
-RewriteRule ^функциональныи-зал/?$ /gym/ [R=301,L]
-RewriteRule ^услуги/?$ /services/ [R=301,L]
-RewriteRule ^новости/юные-футболисты-академии-вопреки-п-2-2/?$ /news/padel-family/ [R=301,L]
-RewriteRule ^новости/юные-футболисты-академии-вопреки-п-2-2-2/?$ /news/spartakiada-kubani-tennis/ [R=301,L]
-RewriteRule ^новости(/.*)?$ /news/ [R=301,L]
+RewriteRule ^футбол/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/football/ [R=301,L]
+RewriteRule ^теннис/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/tennis/ [R=301,L]
+RewriteRule ^падел-теннис/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/padel/ [R=301,L]
+RewriteRule ^плавание/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/swim/ [R=301,L]
+RewriteRule ^функциональныи-зал/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/gym/ [R=301,L]
+RewriteRule ^услуги/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/services/ [R=301,L]
+RewriteRule ^новости/юные-футболисты-академии-вопреки-п-2-2/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/news/padel-family/ [R=301,L]
+RewriteRule ^новости/юные-футболисты-академии-вопреки-п-2-2-2/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/news/spartakiada-kubani-tennis/ [R=301,L]
+RewriteRule ^новости(/.*)?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/news/ [R=301,L]
+RewriteRule ^обработка-перс-данных/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/privacy/ [R=301,L]
+RewriteRule ^обработка-перс-данных-2/?$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/consent/ [R=301,L]
 # Прочие адреса WordPress
 RewriteRule ^(wp-admin|wp-login\.php|xmlrpc\.php|feed|comments/feed)(/.*)?$ - [R=410,L]
-RewriteRule ^index\.php$ / [R=301,L]
+RewriteRule ^index\.php$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/ [R=301,L]
 
 # Адреса без слеша на конце → со слешем (как в sitemap и canonical)
 RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+RewriteRule ^(.+[^/])$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/$1/ [R=301,L]
 # /index.html → /
 RewriteCond %{THE_REQUEST} \s/(.*/)?index\.html[\s?]
-RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+RewriteRule ^(.*/)?index\.html$ https://xn--80aaghfbtclgs0ano5t.xn--p1ai/$1 [R=301,L]
 </IfModule>
 
 <IfModule mod_deflate.c>
