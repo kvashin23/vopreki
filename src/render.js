@@ -7,6 +7,7 @@ import privacyDoc from './legal/privacy.js';
 import consentDoc from './legal/consent.js';
 import adsConsentDoc from './legal/ads-consent.js';
 import { PHOTO_GALLERIES } from './gallery-data.js';
+import { BLOG } from './blog.js';
 const LEGAL_HTML = { privacy: privacyDoc, consent: consentDoc, 'ads-consent': adsConsentDoc };
 
 /* ---------- константы и помощники ---------- */
@@ -88,7 +89,7 @@ const typo = html => html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/sty
 function layout({ path, depth, title, description, image, active = '', body, htmlClass = '', ld = [], crumbs = null, ogType = 'website', published = '' }) {
   at(depth);
   const navL = DIRS.map(k => `<a href="${u(k + '/')}"${active === k ? ' class="on" aria-current="page"' : ''}>${k === 'gym' ? 'Функц. зал' : D[k].name}${k === 'padel' ? '<span class="new">NEW</span>' : ''}</a>`).join('');
-  const navR = [['services', 'Услуги'], ['news', 'Новости'], ['contacts', 'Контакты']]
+  const navR = [['services', 'Услуги'], ['news', 'Новости'], ['blog', 'Блог'], ['contacts', 'Контакты']]
     .map(([k, t]) => `<a href="${u(k + '/')}"${active === k ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('');
   const canonical = url(path.replace(/index\.html$/, ''));
   const ogImage = image ? imgAbs(image) : url('assets/img/holo.jpg');
@@ -146,7 +147,7 @@ ${SITE.yandexVerification ? `<meta name="yandex-verification" content="${attr(SI
 
 <nav class="mnav" id="mnav" aria-label="Меню">
   <button class="x" id="mclose" type="button" aria-label="Закрыть меню">✕</button>
-  <a href="${u('')}">Главная</a>${DIRS.map(k => `<a href="${u(k + '/')}">${D[k].name.replace('Функциональный', 'Функцио&shy;нальный')}</a>`).join('')}<a href="${u('services/')}">Услуги</a><a href="${u('news/')}">Новости</a><a href="${u('contacts/')}">Контакты</a>
+  <a href="${u('')}">Главная</a>${DIRS.map(k => `<a href="${u(k + '/')}">${D[k].name.replace('Функциональный', 'Функцио&shy;нальный')}</a>`).join('')}<a href="${u('services/')}">Услуги</a><a href="${u('news/')}">Новости</a><a href="${u('blog/')}">Блог</a><a href="${u('contacts/')}">Контакты</a>
   <div class="mnav-b"><a class="btn btn-p" href="${SITE.phoneHref}">${SITE.phone}</a><button class="btn btn-o" type="button" data-book="${bookDefault}">Записаться</button></div>
 </nav>
 
@@ -159,7 +160,7 @@ ${body}
     <div class="g12">
       <div class="c4 t12"><a class="logo" href="${u('')}" style="width:170px" aria-label="Вопреки — на главную">${LOGO}</a><p class="mute" style="margin-top:20px;max-width:320px;font-size:15px">Спортивная академия в Краснодаре: футбол, большой теннис, падел, бассейн и функциональный зал.</p></div>
       <div class="c2 t6"><h5>Направления</h5>${DIRS.map(k => `<a href="${u(k + '/')}">${D[k].name}</a>`).join('')}</div>
-      <div class="c3 t6"><h5>Академия</h5><a href="${u('services/')}">Услуги и аренда</a><a href="${u('')}#champs">Наши чемпионы</a><a href="${u('news/')}">Новости</a><a href="${u('contacts/')}">Контакты</a></div>
+      <div class="c3 t6"><h5>Академия</h5><a href="${u('services/')}">Услуги и аренда</a><a href="${u('')}#champs">Наши чемпионы</a><a href="${u('news/')}">Новости</a><a href="${u('blog/')}">Блог</a><a href="${u('blog/')}">Блог</a><a href="${u('contacts/')}">Контакты</a></div>
       <div class="c3 t12"><h5>Связаться</h5><a href="${SITE.phoneHref}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><a href="${SITE.mapLink}" target="_blank" rel="noopener">${SITE.address}</a><a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram*</a></div>
     </div>
     <div class="legal"><span>© ${new Date().getFullYear()} Спортивная академия «Вопреки». ${SITE.legalName ? `${SITE.legalName}, ИНН ${SITE.inn}, ОГРНИП ${SITE.ogrnip}.` : 'Все права защищены.'}</span><span>${legalLinks}</span></div>
@@ -194,6 +195,7 @@ ${body}
  <button class="gv-arrow gv-next" type="button" data-gallery-next aria-label="Следующее фото">›</button>
 </div>
 <button class="totop" id="totop" type="button" aria-label="Наверх">${AR}</button>
+<div class="cursor" id="cursor" aria-hidden="true"><i></i></div>
 
 <script src="${asset('assets/js/main.js')}" data-metrika="${SITE.metrika || ''}" defer></script>
 </body>
@@ -346,12 +348,13 @@ function home() {
  ${secHead('Жизнь академии', 'Новости', `<a class="btn btn-o rv" href="${u('news/')}">Все новости ${AR}</a>`)}
  <div class="news">${latest.map((n, k) => newsCard(n, `d${k}`, false)).join('')}</div>
 </div></section>
+${blogTeaser()}
 ${contactsSection()}`;
 
   const ld = [{ '@type': 'WebSite', '@id': url('#website'), url: url(''), name: SITE.name, inLanguage: 'ru-RU', publisher: { '@id': ORG_ID() } }];
 
   return layout({
-    path: 'index.html', depth: 0, title: 'Спортивная академия «Вопреки» в Краснодаре — падел, футбол, теннис, бассейн',
+    path: 'index.html', depth: 0, title: 'Академия «Вопреки»: футбол, теннис, падел в Краснодаре',
     description: 'Спортивная академия «Вопреки», Краснодар: падел, футбол с 4 лет, большой теннис, бассейн 25 м и функциональный зал. Аренда кортов и полей, запись на тренировку.',
     image: SLIDES[0].img, body, ld
   });
@@ -428,7 +431,7 @@ function directionPage(k) {
 <section class="sec" id="adv"><div class="wrap">
  ${secHead('Почему у нас', 'Преимущества', `<p class="mute rv d2" style="max-width:440px">${d.about}</p>`)}
  <div class="padv">${d.adv.map(([ic, t, p, hot], i) => `<div class="adv-i${hot && k === 'padel' ? ' hot' : ''} rv d${i % 4}">${ico(ic)}<div><h3 class="h4t">${t}</h3><p>${p}</p></div></div>`).join('')}</div>
- <div class="gal" style="margin-top:var(--gap)" aria-label="Фотогалерея: ${d.name}">${d.gal.map((g, i) => `<button class="gal-item rv" type="button" data-gallery-item="${i}" aria-label="Открыть фото ${i + 1} из ${d.gal.length}"><img src="${img(g)}" alt="${d.name} в академии «Вопреки» — фото ${i + 1}" loading="lazy"></button>`).join('')}</div>
+ ${PHOTO_GALLERIES[k]?.length ? '' : `<div class="gal" style="margin-top:var(--gap)" aria-label="Фотогалерея: ${d.name}">${d.gal.map((g, i) => `<button class="gal-item rv" type="button" data-gallery-item="${i}" aria-label="Открыть фото ${i + 1} из ${d.gal.length}"><img src="${img(g)}" alt="${d.name} в академии «Вопреки» — фото ${i + 1}" loading="lazy"></button>`).join('')}</div>`}
 </div></section>
 ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="levels"') : ''}
 <section class="sec" id="sched" style="background:var(--g1)"><div class="wrap">
@@ -446,14 +449,15 @@ ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="
  <div class="coaches">${d.coaches.map((c, i) => coachCard(c, d.name, i)).join('')}</div>
 </div></section>
 ${photoGallery(k)}
+${dirArticles(k)}
 ${contactsSection(true, k === 'tennis' ? 'Большой теннис' : d.name)}`;
 
-  const titles = { padel: 'Падел в Краснодаре — корты, тренировки и турниры', football: 'Футбольная секция для детей с 4 лет в Краснодаре', tennis: 'Большой теннис для детей и взрослых в Краснодаре', swim: 'Плавание и бассейн 25 м в Краснодаре', gym: 'Функциональный зал и ОФП в Краснодаре' };
+  const titles = { padel: 'Падел в Краснодаре: корты, тренировки, турниры', football: 'Футбольная секция для детей в Краснодаре', tennis: 'Большой теннис для детей и взрослых в Краснодаре', swim: 'Бассейн и плавание для детей в Краснодаре', gym: 'Функциональный зал и ОФП для детей в Краснодаре' };
   const offers = d.prices.flatMap(p => p.l.map(([a, b]) => offerLd(`${d.name} — ${p.t}: ${a}`, b)));
   const coachesLd = d.coaches.map(c => ({ '@type': 'Person', name: c.n, jobTitle: `${c.r} — ${d.name}`, worksFor: { '@id': ORG_ID() }, ...(c.i ? { image: imgAbs(c.i) } : {}) }));
   return layout({
     path: `${k}/index.html`, depth: 1, active: k, htmlClass: 'has-subnav',
-    title: `${titles[k]} | Академия «Вопреки»`, description: strip(d.lead), image: d.img, body,
+    title: `${titles[k]} | Вопреки`, description: strip(d.lead), image: d.img, body,
     crumbs: [[d.name, `${k}/`]],
     ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd]
   });
@@ -481,7 +485,7 @@ function servicesPage() {
  </article>`).join('')}</div></div></section>` + contactsSection();
   return layout({
     path: 'services/index.html', depth: 1, active: 'services', htmlClass: 'has-subnav',
-    title: 'Услуги и аренда кортов и полей в Краснодаре | Академия «Вопреки»',
+    title: 'Аренда кортов и футбольных полей в Краснодаре | Вопреки',
     description: 'Аренда падел-кортов, теннисных кортов и футбольных полей, настольный теннис, спортивный массаж, тейпирование, кафе и магазин экипировки. Цены.',
     image: '2025/03/IMG_4927-scaled.jpg', body, crumbs: [['Услуги', 'services/']],
     ld: SERV.filter(x => x.g.length).map(x => serviceLd(x.t, x.p, x.g.flatMap(([h, rows]) => rows.map(([a, b]) => offerLd(`${x.t}: ${a}`, b))), { url: url(`services/#sv-${x.id}`) }))
@@ -497,7 +501,7 @@ function newsCard(n, cls = '', excerpt = true) {
 function newsPage() {
   at(1);
   const cats = [...new Set(NEWS.map(n => n.cat))];
-  const body = miniHero('Новости', ['Новости', 'академии'], 'Турниры, победы воспитанников и события «Вопреки».', '2026/06/чемп5.jpg') + `
+  const body = miniHero('Новости', ['Новости', 'академии'], 'Турниры, победы воспитанников и события «Вопреки».', '2026/10/padel/winners.jpg') + `
 <section class="sec"><div class="wrap">
  <div class="sch-f" data-nf role="group" aria-label="Фильтр новостей"><button class="fbtn on" type="button" data-f="*" aria-pressed="true">Все</button>${cats.map(c => `<button class="fbtn" type="button" data-f="${c}" aria-pressed="false">${c}</button>`).join('')}</div>
  <h2 class="sr">Все новости</h2>
@@ -505,7 +509,7 @@ function newsPage() {
 </div></section>` + contactsSection();
   return layout({
     path: 'news/index.html', depth: 1, active: 'news', title: 'Новости спортивной академии «Вопреки» в Краснодаре',
-    description: 'Новости спортивной академии «Вопреки»: турниры по паделу и теннису, победы воспитанников, события клуба в Краснодаре.', image: '2026/06/чемп5.jpg', body,
+    description: 'Новости спортивной академии «Вопреки» в Краснодаре: турниры по паделу и теннису, победы воспитанников на соревнованиях, события и праздники клуба.', image: '2026/10/padel/winners.jpg', body,
     crumbs: [['Новости', 'news/']]
   });
 }
@@ -532,7 +536,7 @@ function newsItem(n) {
   const full = strip(n.text.join(' '));
   const desc = full.length > 160 ? full.slice(0, 158).replace(/\s+\S*$/, '').replace(/[.,:;!—–-]+$/, '') + '…' : full;
   return layout({
-    path: `news/${n.slug}/index.html`, depth: 2, active: 'news', title: `${n.title} | Академия «Вопреки»`,
+    path: `news/${n.slug}/index.html`, depth: 2, active: 'news', title: `${n.title} | Вопреки`,
     description: desc, image: n.img, body, ogType: 'article', published: iso,
     crumbs: [['Новости', 'news/'], [n.title, `news/${n.slug}/`]],
     ld: [{ '@type': 'NewsArticle', headline: n.title, description: desc, image: [imgAbs(n.img)], datePublished: iso, dateModified: iso,
@@ -542,12 +546,81 @@ function newsItem(n) {
 
 function contactsPage() {
   at(1);
-  const body = miniHero('Контакты', ['Контакты', 'и запись'], `${SITE.address}`, '2026/06/футбол8.jpg',
+  const body = miniHero('Контакты', ['Контакты', 'и запись'], `${SITE.address}`, '2025/03/IMG_4927-scaled.jpg',
     `<div class="contact-actions"><a class="btn btn-p" href="${SITE.phoneHref}">Позвонить ${SITE.phone}</a><a class="btn btn-o" href="${SITE.mapLink}" target="_blank" rel="noopener">Открыть карту ${AR}</a></div>`) + `<div style="height:clamp(56px,7vw,100px)"></div>` + contactsSection(false);
   return layout({
-    path: 'contacts/index.html', depth: 1, active: 'contacts', title: 'Контакты и запись на тренировку | Академия «Вопреки»',
-    description: `Академия «Вопреки»: ${SITE.address}. Телефон ${SITE.phone}, ${SITE.email}. Запись на пробную тренировку.`, image: '2026/06/футбол8.jpg', body,
+    path: 'contacts/index.html', depth: 1, active: 'contacts', title: 'Контакты и запись на тренировку | Вопреки',
+    description: `Академия «Вопреки»: ${SITE.address}. Телефон ${SITE.phone}, ${SITE.email}. Запись на пробную тренировку.`, image: '2025/03/IMG_4927-scaled.jpg', body,
     crumbs: [['Контакты', 'contacts/']], ld: [{ '@type': 'ContactPage', url: url('contacts/'), name: 'Контакты академии «Вопреки»', about: { '@id': ORG_ID() } }]
+  });
+}
+
+/* ---------- блог ---------- */
+const ruDate = iso => iso.split('-').reverse().join('.');
+const blogCard = (b, cls = '') => `<a class="nw rv ${cls}" href="${u('blog/' + b.slug + '/')}"><div class="im"><img src="${img(b.img)}" alt="" loading="lazy"></div><div class="meta"><span class="chip">${b.cat}</span><time datetime="${b.date}">${ruDate(b.date)}</time></div><h3 class="nw-t">${b.title}</h3><p class="mute" style="font-size:14px">${b.lead}</p></a>`;
+
+function blogTeaser() {
+  if (!BLOG.length) return '';
+  return `<section class="sec" id="blog" style="padding-top:0"><div class="wrap">
+ ${secHead('Полезное', 'Блог', `<a class="btn btn-o rv" href="${u('blog/')}">Все статьи ${AR}</a>`)}
+ <div class="news">${BLOG.slice(0, 3).map((b, i) => blogCard(b, `d${i}`)).join('')}</div>
+</div></section>`;
+}
+
+function dirArticles(k) {
+  const list = BLOG.filter(b => b.dir === k);
+  if (!list.length) return '';
+  return `<section class="sec" style="padding-top:0"><div class="wrap">
+ <div class="sec-head"><h2 class="h h2">Полезно знать</h2></div>
+ <div class="news">${list.map(b => blogCard(b)).join('')}</div>
+</div></section>`;
+}
+
+function blogPage() {
+  at(1);
+  const body = miniHero('Блог', ['Блог', 'академии'], 'Как выбрать секцию, с какого возраста начинать и где заниматься спортом в Краснодаре — советы тренеров «Вопреки».', '2026/10/padel/family.jpg') + `
+<section class="sec"><div class="wrap">
+ <h2 class="sr">Все статьи</h2>
+ <div class="news">${BLOG.map(b => blogCard(b)).join('')}</div>
+</div></section>` + contactsSection();
+  return layout({
+    path: 'blog/index.html', depth: 1, active: 'blog', title: 'Блог о детском спорте в Краснодаре | Вопреки',
+    description: 'Статьи тренеров академии «Вопреки»: как выбрать спортивную секцию для ребёнка, с какого возраста начинать футбол, теннис, плавание и падел.',
+    image: '2026/10/padel/family.jpg', body, crumbs: [['Блог', 'blog/']],
+    ld: [{ '@type': 'Blog', name: 'Блог академии «Вопреки»', url: url('blog/'), publisher: { '@id': ORG_ID() }, inLanguage: 'ru-RU',
+      blogPost: BLOG.map(b => ({ '@type': 'BlogPosting', headline: b.title, url: url(`blog/${b.slug}/`), datePublished: b.date })) }]
+  });
+}
+
+function blogItem(b) {
+  at(2);
+  const d = D[b.dir];
+  const others = BLOG.filter(x => x !== b).slice(0, 3);
+  const body = `
+<article class="art blog-art"><div class="wrap">
+ <nav class="crumbs" aria-label="Хлебные крошки"><a href="${u('')}">Главная</a> / <a href="${u('blog/')}">Блог</a> / ${b.cat}</nav>
+ <div class="g12" style="align-items:start">
+  <div class="c7 t12">
+   <div class="meta" style="display:flex;gap:10px;align-items:center;margin-bottom:22px"><span class="chip">${b.cat}</span><time class="mute" datetime="${b.date}">${ruDate(b.date)}</time></div>
+   <h1 class="art-h">${b.title}</h1>
+   <div class="art-b"><p class="art-lead">${b.lead}</p>${b.body}
+    ${b.faq?.length ? `<h2>Частые вопросы</h2><div class="faq">${b.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>` : ''}
+   </div>
+   <div class="art-cta"><div><b>${d.name} в академии «Вопреки»</b><span>Подберём группу по возрасту и уровню, подскажем свободное время.</span></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-p" type="button" data-book="${b.dir === 'tennis' ? 'Большой теннис' : b.dir === 'gym' ? 'Помогите выбрать' : d.name}" data-request="Статья: ${attr(b.title)}">Записаться ${AR}</button><a class="btn btn-o" href="${u(b.dir + '/')}">${b.dir === 'gym' ? 'Все направления' : `О направлении «${d.name}»`}</a></div></div>
+  </div>
+  <div class="c5 t12"><div class="art-im"><img src="${img(b.img)}" alt="${attr(b.title)}"></div></div>
+ </div>
+</div></article>
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h h2">Читайте также</h2></div>
+ <div class="news">${others.map(x => blogCard(x)).join('')}</div></div></section>` + contactsSection(true, b.dir === 'tennis' ? 'Большой теннис' : b.dir === 'gym' ? 'Помогите выбрать' : d.name);
+  return layout({
+    path: `blog/${b.slug}/index.html`, depth: 2, active: 'blog', title: `${b.seoTitle} | Вопреки`, description: b.description,
+    image: b.img, body, ogType: 'article', published: b.date, crumbs: [['Блог', 'blog/'], [b.title, `blog/${b.slug}/`]],
+    ld: [
+      { '@type': 'BlogPosting', headline: b.title, description: b.description, image: [imgAbs(b.img)], datePublished: b.date, dateModified: b.date,
+        author: { '@id': ORG_ID() }, publisher: { '@id': ORG_ID() }, mainEntityOfPage: url(`blog/${b.slug}/`), articleSection: b.cat, inLanguage: 'ru-RU' },
+      ...(b.faq?.length ? [{ '@type': 'FAQPage', mainEntity: b.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])
+    ]
   });
 }
 
@@ -562,7 +635,7 @@ function legalPage(l) {
  <div class="legal-meta"><a class="btn btn-o btn-sm" href="${R}assets/docs/${l.docx}" download>Скачать .docx</a>${others.map(x => `<a class="btn btn-o btn-sm" href="${u(x.slug + '/')}">${x.short}</a>`).join('')}</div>
  <div class="doc">${LEGAL_HTML[l.slug]}</div>
 </div></article>`;
-  return layout({ path: `${l.slug}/index.html`, depth: 1, title: `${l.title} | Академия «Вопреки»`, description: `${l.title} — спортивная академия «Вопреки», ИП Захарова А. В.`, body });
+  return layout({ path: `${l.slug}/index.html`, depth: 1, title: `${l.title} | Вопреки`, description: `${l.title} — спортивная академия «Вопреки», ИП Захарова А. В.`, body });
 }
 
 /* ---------- переадресация со старых адресов WordPress ---------- */
@@ -573,7 +646,7 @@ function redirectPage(from, to) {
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Страница переехала | Академия «Вопреки»</title>
+<title>Страница переехала | Вопреки</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${url(to)}">
 <meta http-equiv="refresh" content="0; url=${target}">
@@ -590,7 +663,7 @@ function notFound() {
   at(0);
   // 404 открывается по любому адресу, поэтому ссылки в нём от корня сайта
   const html = layout({
-    path: '404.html', depth: 0, title: 'Страница не найдена | Академия «Вопреки»', description: 'Такой страницы нет.',
+    path: '404.html', depth: 0, title: 'Страница не найдена | Вопреки', description: 'Такой страницы нет.',
     body: `<section class="art nf"><div class="wrap"><span class="eyebrow">Ошибка 404</span><h1 class="h h1" style="margin:22px 0">Мяч<br><span class="gtext">в ауте</span></h1><p class="lead" style="max-width:520px">Такой страницы нет. Возможно, она переехала — загляните на главную или выберите направление.</p><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px"><a class="btn btn-p" href="./">На главную ${AR}</a>${DIRS.map(k => `<a class="btn btn-o" href="${k}/">${D[k].name}</a>`).join('')}</div></div></section>`
   });
   return html.replace('<head>\n', '<head>\n<base href="/">\n').replace(/<link rel="canonical"[^>]*>\n/, '<meta name="robots" content="noindex">\n');
@@ -610,6 +683,8 @@ export function pages(versions) {
     { path: 'services/index.html', html: servicesPage() },
     { path: 'news/index.html', html: newsPage() },
     ...NEWS.map(n => ({ path: `news/${n.slug}/index.html`, html: newsItem(n) })),
+    { path: 'blog/index.html', html: blogPage() },
+    ...BLOG.map(b => ({ path: `blog/${b.slug}/index.html`, html: blogItem(b) })),
     { path: 'contacts/index.html', html: contactsPage() },
     ...LEGAL.map(l => ({ path: `${l.slug}/index.html`, html: legalPage(l) })),
     { path: '404.html', html: notFound() },

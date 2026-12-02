@@ -12,6 +12,13 @@
   const onScroll = () => { hdr.classList.toggle('solid', scrollY > 40); totop.classList.toggle('show', scrollY > 900); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   totop.onclick = () => scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  // Курсор — теннисный мяч (только мышь; на тач-экранах его нет). Над ссылками и кнопками мяч увеличивается.
+  const cursor = $('#cursor');
+  if (cursor && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    addEventListener('pointermove', e => { cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; cursor.classList.add('on'); }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('on'));
+    document.addEventListener('pointerover', e => cursor.classList.toggle('big', !!e.target.closest('a,button,.dir,.card-ch,[data-coach],select,label')));
+  }
 
   /* ---------- мобильное меню ---------- */
   const mnav = $('#mnav'), burger = $('#burger');
