@@ -161,7 +161,7 @@ ${body}
       <div class="c4 t12"><a class="logo" href="${u('')}" style="width:170px" aria-label="Вопреки — на главную">${LOGO}</a><p class="mute" style="margin-top:20px;max-width:320px;font-size:15px">Спортивная академия в Краснодаре: футбол, большой теннис, падел, бассейн и функциональный зал.</p></div>
       <div class="c2 t6"><h5>Направления</h5>${DIRS.map(k => `<a href="${u(k + '/')}">${D[k].name}</a>`).join('')}</div>
       <div class="c3 t6"><h5>Академия</h5><a href="${u('services/')}">Услуги и аренда</a><a href="${u('')}#champs">Наши чемпионы</a><a href="${u('news/')}">Новости</a><a href="${u('blog/')}">Блог</a><a href="${u('blog/')}">Блог</a><a href="${u('contacts/')}">Контакты</a></div>
-      <div class="c3 t12"><h5>Связаться</h5><a href="${SITE.phoneHref}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><a href="${SITE.mapLink}" target="_blank" rel="noopener">${SITE.address}</a><a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram*</a></div>
+      <div class="c3 t12"><h5>Связаться</h5>${SITE.hoursText ? `<span class="ft-hours">${SITE.hoursText}</span>` : ''}<a href="${SITE.phoneHref}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><a href="${SITE.mapLink}" target="_blank" rel="noopener">${SITE.address}</a><a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram*</a></div>
     </div>
     <div class="legal"><span>© ${new Date().getFullYear()} Спортивная академия «Вопреки». ${SITE.legalName ? `${SITE.legalName}, ИНН ${SITE.inn}, ОГРНИП ${SITE.ogrnip}.` : 'Все права защищены.'}</span><span>${legalLinks}</span></div>
     <p class="meta-note">${SITE.metaNote}</p>
@@ -236,6 +236,7 @@ function contactsSection(withId = true, direction = '') {
   <div class="ct-l rv">
    <h2 class="h h2" style="margin:24px 0 18px">Контакты</h2>
    <a class="ct-row" href="${SITE.mapLink}" target="_blank" rel="noopener"><div><small>Адрес</small><span>${SITE.address}</span></div>${AR}</a>
+   ${SITE.hoursText ? `<div class="ct-row"><div><small>Часы работы</small><span>${SITE.hoursText}</span></div></div>` : ''}
    <a class="ct-row" href="${SITE.phoneHref}"><div><small>Телефон</small><span>${SITE.phone}</span></div>${AR}</a>
    <a class="ct-row" href="mailto:${SITE.email}"><div><small>Почта</small><span>${SITE.email}</span></div>${AR}</a>
    <a class="ct-row" href="${SITE.telegram}" target="_blank" rel="noopener"><div><small>Telegram</small><span>${SITE.telegramName}</span></div>${AR}</a>
@@ -370,7 +371,7 @@ function schedule(k) {
 <div class="note">${ico('cal')}<span>Подробности о турнирах и запись — в <a href="https://t.me/padelvopreki" target="_blank" rel="noopener" style="color:#fff;font-weight:700">Telegram-канале @padelvopreki</a>.</span></div>`;
   }
   if (s.type === 'request') {
-    return `<div class="pc hl req">${ico('cal')}<div style="flex:1;min-width:240px"><h3 class="h4t">Подберём удобное время</h3><p class="mute" style="margin-top:6px">Расписание групп и персональных тренировок формируется под набор. Оставьте заявку — администратор предложит свободные слоты.</p></div><button class="btn btn-p" type="button" data-book="${d.name}">Узнать расписание ${AR}</button></div>`;
+    return `<div class="pc hl req">${ico('cal')}<div style="flex:1;min-width:240px"><h3 class="h4t">Ежедневно с 07:00 до 22:00</h3><p class="mute" style="margin-top:6px">Персональные и групповые занятия проходят каждый день. Расписание групп формируется под набор — оставьте заявку, и администратор предложит свободное время.</p></div><button class="btn btn-p" type="button" data-book="${d.name}">Узнать расписание ${AR}</button></div>`;
   }
   const cls = { c: '', m: 'm', t: 't', l: 'l' };
   return `<div class="sch-f" data-filter role="group" aria-label="Фильтр по тренеру"><button class="fbtn on" type="button" data-f="*" aria-pressed="true">Все тренеры</button>${s.coaches.map(c => `<button class="fbtn" type="button" data-f="${attr(c)}" aria-pressed="false">${c}</button>`).join('')}</div>
@@ -546,11 +547,11 @@ function newsItem(n) {
 
 function contactsPage() {
   at(1);
-  const body = miniHero('Контакты', ['Контакты', 'и запись'], `${SITE.address}`, '2025/03/IMG_4927-scaled.jpg',
+  const body = miniHero('Контакты', ['Контакты', 'и запись'], `${SITE.address} · ${SITE.hoursText}`, '2025/03/IMG_4927-scaled.jpg',
     `<div class="contact-actions"><a class="btn btn-p" href="${SITE.phoneHref}">Позвонить ${SITE.phone}</a><a class="btn btn-o" href="${SITE.mapLink}" target="_blank" rel="noopener">Открыть карту ${AR}</a></div>`) + `<div style="height:clamp(56px,7vw,100px)"></div>` + contactsSection(false);
   return layout({
     path: 'contacts/index.html', depth: 1, active: 'contacts', title: 'Контакты и запись на тренировку | Вопреки',
-    description: `Академия «Вопреки»: ${SITE.address}. Телефон ${SITE.phone}, ${SITE.email}. Запись на пробную тренировку.`, image: '2025/03/IMG_4927-scaled.jpg', body,
+    description: `Академия «Вопреки»: ${SITE.address}. Ежедневно 07:00–22:00. Телефон ${SITE.phone}. Запись на тренировку и аренду кортов.`, image: '2025/03/IMG_4927-scaled.jpg', body,
     crumbs: [['Контакты', 'contacts/']], ld: [{ '@type': 'ContactPage', url: url('contacts/'), name: 'Контакты академии «Вопреки»', about: { '@id': ORG_ID() } }]
   });
 }

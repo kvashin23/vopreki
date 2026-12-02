@@ -659,3 +659,5 @@ footer a{overflow-wrap:anywhere}
 .art-cta b{display:block;font-size:20px;color:#fff}
 .art-cta span{color:rgba(255,255,255,.7)}
 @media(max-width:640px){.art-b{font-size:17px}.art-b table{font-size:14px}.art-b th,.art-b td{padding:10px 6px}}
+.ft-hours{display:block;color:rgba(255,255,255,.6);font-size:14px;margin-bottom:6px}
+div.ct-row{cursor:default}

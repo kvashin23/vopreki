@@ -11,7 +11,7 @@ export const SITE = {
   uploads: 'assets/img/uploads/',
   phone: '+7 918 189-51-17',
   phoneHref: 'tel:+79181895117',
-  email: 'vopreki.academy@gmail.com',
+  email: 'vopreki.academy@mail.ru',
   address: 'Краснодар, ул. Невкипелого, 24/4',
   mapLink: 'https://yandex.ru/maps/35/krasnodar/house/ulitsa_imeni_nevkipelogo_24_4/Z0AYdg9jTEcDQFpufXV4dnRmbQ==/',
   mapWidget: 'https://yandex.ru/map-widget/v1/?ll=39.083524%2C44.997859&z=16&pt=39.083524,44.997859,pm2rdm',
@@ -39,8 +39,8 @@ export const SITE = {
   yandexVerification: '',
   googleVerification: '',
   // Часы работы для микроразметки и контактов, например ['Mo-Su 07:00-23:00']. Пусто — не выводятся.
-  openingHours: [],
-  hoursText: '',
+  openingHours: ['Mo-Su 07:00-22:00'],
+  hoursText: 'Ежедневно, 07:00–22:00',
   // Юрлицо (из юридических документов) — в подвал и микроразметку
   legalName: 'ИП Захарова Алла Владимировна',
   inn: '231295828900',
@@ -117,7 +117,7 @@ export const D={
   sched:{type:'padel'},
   prices:[{t:'Аренда',action:'Забронировать корт',s:'Корты и инвентарь',hl:1,l:[['Аренда корта','2 000 ₽/час'],['Ракетка (муж./жен./юниор)','300 ₽/час'],['Мячи','300 ₽/банка']],n:'При потере мяча — 150 ₽/мяч'},{t:'Тренировки',s:'С тренером по паделу',l:[['Персональная','по запросу'],['Сплит / мини-группа','по запросу'],['Тренировка с пушкой','по запросу']]},{t:'Турниры',action:'Участвовать',s:'Вт · Чт · Сб — каждую неделю',l:[['Когда','каждую неделю'],['Дни','Вт, Чт, Сб']]}],
   // note — подпись на карточке и первый раздел во всплывающем окне тренера
-  socials:[['Instagram*','@voprelipadel','https://www.instagram.com/voprelipadel/'],['Telegram','@padelvopreki','https://t.me/padelvopreki']],
+  socials:[['Instagram*','@voprekipadel','https://www.instagram.com/voprekipadel/'],['Telegram','@padelvopreki','https://t.me/padelvopreki']],
   coaches:[{n:'Вячеслав Калинкин',r:'Старший тренер',i:'2026/10/padel/slava-card.jpg',bio:false,zoom:1,pos:'50% 50%',note:padelNote('Прошёл')},{n:'Лада Пилипенко',r:'Тренер по паделу',i:'2026/10/padel/lada-card.jpg',bio:false,zoom:1,pos:'50% 50%',note:padelNote('Прошла')}]
  },
  football:{name:'Футбол',title:['Футбольная','секция'],img:'2026/10/football/team-red.jpg',gal:['2026/06/футбол2.jpg','2026/06/футбол7.jpg','2026/06/футбол4.jpg','2026/06/футбол6.jpg','2026/10/football/team-group.jpg','2026/10/football/team-huddle.jpg','2026/10/football/team-red.jpg'],
