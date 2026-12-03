@@ -36,8 +36,8 @@ export const SITE = {
     prod: 'pk_VrN4cwmYQw0YbVo2',
   },
   // Коды подтверждения прав в Яндекс.Вебмастере и Google Search Console (content из meta-тега)
-  yandexVerification: '',
-  googleVerification: '',
+  yandexVerification: '988e8e32d5622805',
+  googleVerification: '0qbHfYrHz7oY8RkItYPaQQRpJuaUY3GKCQD8YQEj-yM',
   // Часы работы для микроразметки и контактов, например ['Mo-Su 07:00-23:00']. Пусто — не выводятся.
   openingHours: ['Mo-Su 07:00-22:00'],
   hoursText: 'Ежедневно, 07:00–22:00',
