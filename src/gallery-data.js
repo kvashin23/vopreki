@@ -151,12 +151,12 @@ export const PHOTO_GALLERIES = {
       "height": 853
     },
     {
-      "src": "2026/11/football/gallery-03.png",
+      "src": "2026/11/football/gallery-03.jpg",
       "width": 1280,
       "height": 854
     },
     {
-      "src": "2026/11/football/gallery-04.png",
+      "src": "2026/11/football/gallery-04.jpg",
       "width": 1280,
       "height": 854
     },

@@ -2,12 +2,13 @@
    Шаблоны страниц. pages() возвращает список {path, html} —
    его записывают на диск tools/build.mjs (Node) или tools/build.html (браузер).
    ========================================================= */
-import { SITE, I, D, BIO, NEWS, SERV, SLIDES, CHAMPS, DIR_CARDS, HOME_SERV, LEVELS, PADEL_TOURNAMENT_DAYS, BOOK_OPTIONS, LEGAL, REDIRECTS } from './data.js';
+import { SITE, I, D, BIO, NEWS, SERV, SLIDES, CHAMPS, DIR_CARDS, HOME_SERV, LEVELS, PADEL_TOURNAMENT_DAYS, BOOK_OPTIONS, LEGAL, REDIRECTS, FAQ } from './data.js';
 import privacyDoc from './legal/privacy.js';
 import consentDoc from './legal/consent.js';
 import adsConsentDoc from './legal/ads-consent.js';
 import { PHOTO_GALLERIES } from './gallery-data.js';
 import { BLOG } from './blog.js';
+import { LANDINGS } from './landings.js';
 const LEGAL_HTML = { privacy: privacyDoc, consent: consentDoc, 'ads-consent': adsConsentDoc };
 
 /* ---------- константы и помощники ---------- */
@@ -350,9 +351,11 @@ function home() {
  <div class="news">${latest.map((n, k) => newsCard(n, `d${k}`, false)).join('')}</div>
 </div></section>
 ${blogTeaser()}
+${reviewsSection()}
+${faqSection(FAQ.home)}
 ${contactsSection()}`;
 
-  const ld = [{ '@type': 'WebSite', '@id': url('#website'), url: url(''), name: SITE.name, inLanguage: 'ru-RU', publisher: { '@id': ORG_ID() } }];
+  const ld = [{ '@type': 'WebSite', '@id': url('#website'), url: url(''), name: SITE.name, inLanguage: 'ru-RU', publisher: { '@id': ORG_ID() } }, ...faqLd(FAQ.home)];
 
   return layout({
     path: 'index.html', depth: 0, title: 'Академия «Вопреки»: футбол, теннис, падел в Краснодаре',
@@ -451,6 +454,7 @@ ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="
 </div></section>
 ${photoGallery(k)}
 ${dirArticles(k)}
+${faqSection(FAQ[k])}
 ${contactsSection(true, k === 'tennis' ? 'Большой теннис' : d.name)}`;
 
   const titles = { padel: 'Падел в Краснодаре: корты, тренировки, турниры', football: 'Футбольная секция для детей в Краснодаре', tennis: 'Большой теннис для детей и взрослых в Краснодаре', swim: 'Бассейн и плавание для детей в Краснодаре', gym: 'Функциональный зал и ОФП для детей в Краснодаре' };
@@ -460,7 +464,7 @@ ${contactsSection(true, k === 'tennis' ? 'Большой теннис' : d.name)
     path: `${k}/index.html`, depth: 1, active: k, htmlClass: 'has-subnav',
     title: `${titles[k]} | Вопреки`, description: strip(d.lead), image: d.img, body,
     crumbs: [[d.name, `${k}/`]],
-    ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd]
+    ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd, ...faqLd(FAQ[k])]
   });
 }
 
@@ -556,6 +560,54 @@ function contactsPage() {
   });
 }
 
+/* ---------- посадочные страницы под запросы ---------- */
+const landingCard = l => `<a class="nw rv" href="${u(l.slug + '/')}"><div class="im"><img src="${img(l.img)}" alt="" loading="lazy"></div><div class="meta"><span class="chip">${D[l.dir].name}</span></div><h3 class="nw-t">${l.seoTitle}</h3><p class="mute" style="font-size:14px">${l.lead}</p></a>`;
+
+function landingPage(l) {
+  at(1);
+  const d = D[l.dir];
+  const prices = l.prices.map(i => d.prices[i]).filter(Boolean);
+  const actions = `<div class="facts" style="margin-bottom:18px">${l.facts.map(t => chip(['', t])).join('')}</div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-p" type="button" data-book="${attr(l.book)}" data-request="${attr(l.seoTitle)}">${l.book.startsWith('Аренда') ? 'Забронировать' : 'Записаться'} ${AR}</button><a class="btn btn-o" href="#price">Цены</a></div>`;
+  const body = miniHero(l.seoTitle.replace(' в Краснодаре', ''), l.h, l.lead, l.img, actions) + `
+<section class="sec"><div class="wrap"><div class="g12" style="align-items:start">
+ <div class="c7 t12"><div class="art-b" style="margin-top:0">${l.body}</div>
+  <div class="art-cta"><div><b>${d.name} в академии «Вопреки»</b><span>${SITE.address} · ${SITE.hoursText}</span></div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-p" type="button" data-book="${attr(l.book)}" data-request="${attr(l.seoTitle)}">Оставить заявку ${AR}</button><a class="btn btn-o" href="${u(l.dir + '/')}">О направлении «${d.name}»</a></div></div></div>
+ <div class="c5 t12"><div class="art-im"><img src="${img(l.img)}" alt="${attr(l.seoTitle)}" loading="lazy"></div></div>
+</div></div></section>
+<section class="sec" id="price" style="background:var(--g1)"><div class="wrap">
+ ${secHead('Стоимость', 'Цены')}
+ <div class="pcards">${prices.map((p, i) => `<div class="pc${p.hl ? ' hl' : ''} rv d${i % 3}"><div><h3 class="h4t">${p.t}</h3></div><div class="sub">${p.s}</div><ul>${p.l.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>${p.n ? `<small class="mute">${p.n}</small>` : ''}<button class="btn btn-o btn-sm" type="button" data-book="${attr(l.book)}" data-request="${attr(p.t)}">${p.action || 'Записаться'} ${AR}</button></div>`).join('')}</div>
+</div></section>
+${faqSection(l.faq)}
+${contactsSection(true, l.book)}`;
+  const offers = prices.flatMap(p => p.l.map(([a, b]) => offerLd(`${p.t}: ${a}`, b)));
+  return layout({
+    path: `${l.slug}/index.html`, depth: 1, active: l.dir, title: `${l.seoTitle} | Вопреки`, description: l.description, image: l.img, body,
+    crumbs: [[d.name, `${l.dir}/`], [l.seoTitle, `${l.slug}/`]],
+    ld: [serviceLd(l.seoTitle, l.description, offers, { serviceType: d.name, image: imgAbs(l.img), url: url(`${l.slug}/`) }), ...faqLd(l.faq)]
+  });
+}
+
+/* ---------- отзывы с Яндекс.Карт (официальные виджеты, обновляются сами) ---------- */
+function reviewsSection() {
+  if (!SITE.yandexOrg) return '';
+  const all = `https://yandex.ru/maps/org/vopreki/${SITE.yandexOrg}/reviews/`;
+  return `<section class="sec" id="reviews" style="padding-top:0"><div class="wrap">
+ ${secHead('Нам доверяют', 'Отзывы<br><span class="gtext">о «Вопреки»</span>', `<div class="rv d2 rev-side"><iframe class="rev-badge" src="https://yandex.ru/sprav/widget/rating-badge/${SITE.yandexOrg}?type=rating" width="150" height="50" frameborder="0" title="Рейтинг академии на Яндекс.Картах" loading="lazy"></iframe><a class="btn btn-o btn-sm" href="${all}" target="_blank" rel="noopener">Все отзывы на Яндекс.Картах ${AR}</a></div>`)}
+ <div class="rev-box rv"><iframe src="https://yandex.ru/maps-reviews-widget/${SITE.yandexOrg}?comments" title="Отзывы об академии «Вопреки» на Яндекс.Картах" loading="lazy"></iframe></div>
+</div></section>`;
+}
+
+/* ---------- частые вопросы ---------- */
+function faqSection(list) {
+  if (!list?.length) return '';
+  return `<section class="sec" id="faq" style="padding-top:0"><div class="wrap"><div class="g12" style="align-items:start">
+ <div class="c4 t12">${secHead('Вопросы и ответы', 'Частые<br><span class="gtext">вопросы</span>')}</div>
+ <div class="c8 t12"><div class="faq rv">${list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>
+</div></div></section>`;
+}
+const faqLd = list => list?.length ? [{ '@type': 'FAQPage', mainEntity: list.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [];
+
 /* ---------- блог ---------- */
 const ruDate = iso => iso.split('-').reverse().join('.');
 const blogCard = (b, cls = '') => `<a class="nw rv ${cls}" href="${u('blog/' + b.slug + '/')}"><div class="im"><img src="${img(b.img)}" alt="" loading="lazy"></div><div class="meta"><span class="chip">${b.cat}</span><time datetime="${b.date}">${ruDate(b.date)}</time></div><h3 class="nw-t">${b.title}</h3><p class="mute" style="font-size:14px">${b.lead}</p></a>`;
@@ -569,11 +621,11 @@ function blogTeaser() {
 }
 
 function dirArticles(k) {
-  const list = BLOG.filter(b => b.dir === k);
-  if (!list.length) return '';
+  const list = BLOG.filter(b => b.dir === k), lands = LANDINGS.filter(l => l.dir === k);
+  if (!list.length && !lands.length) return '';
   return `<section class="sec" style="padding-top:0"><div class="wrap">
  <div class="sec-head"><h2 class="h h2">Полезно знать</h2></div>
- <div class="news">${list.map(b => blogCard(b)).join('')}</div>
+ <div class="news">${lands.map(landingCard).join('')}${list.map(b => blogCard(b)).join('')}</div>
 </div></section>`;
 }
 
@@ -684,6 +736,7 @@ export function pages(versions) {
     { path: 'services/index.html', html: servicesPage() },
     { path: 'news/index.html', html: newsPage() },
     ...NEWS.map(n => ({ path: `news/${n.slug}/index.html`, html: newsItem(n) })),
+    ...LANDINGS.map(l => ({ path: `${l.slug}/index.html`, html: landingPage(l) })),
     { path: 'blog/index.html', html: blogPage() },
     ...BLOG.map(b => ({ path: `blog/${b.slug}/index.html`, html: blogItem(b) })),
     { path: 'contacts/index.html', html: contactsPage() },
