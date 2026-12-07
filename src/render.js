@@ -322,7 +322,7 @@ function home() {
        <div class="pf rv">${ico('coach')}<div><h3 class="h4t">Лицензированные тренеры</h3><p>Обучались в Москве у специалистов из Испании</p></div></div>
        <div class="pf rv d1">${ico('cannon')}<div><h3 class="h4t">Пушка для мячей</h3><p>Сотни повторений удара за час</p></div></div>
        <div class="pf rv d2">${ico('glass')}<div><h3 class="h4t">Стеклянные стены</h3><p>Игра от стен — уникальная динамика</p></div></div>
-       <div class="pf rv d3">${ico('crane')}<div><h3 class="h4t">Крытый тёплый корт</h3><p>Комфортная игра круглый год</p></div></div>
+       <div class="pf rv d3">${ico('crane')}<div><h3 class="h4t">Скоро — крытый тёплый корт</h3><p>Достраиваем: игра в любую погоду</p></div></div>
      </div>
      <div class="rv" style="margin-top:28px"><div class="h h4">Турниры каждую неделю</div>${weekStrip()}${nextBox()}</div>
      <div class="row rv" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><button class="btn btn-p" type="button" data-book="Падел">Забронировать корт ${AR}</button><a class="btn btn-o" href="${u('padel/')}">О паделе</a></div>
