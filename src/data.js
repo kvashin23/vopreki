@@ -11,7 +11,7 @@ export const SITE = {
   uploads: 'assets/img/uploads/',
   phone: '+7 918 189-51-17',
   phoneHref: 'tel:+79181895117',
-  email: 'vopreki.academy@mail.ru',
+  email: 'vopreki.academy@gmail.com',
   address: 'Краснодар, ул. Невкипелого, 24/4',
   mapLink: 'https://yandex.ru/maps/35/krasnodar/house/ulitsa_imeni_nevkipelogo_24_4/Z0AYdg9jTEcDQFpufXV4dnRmbQ==/',
   mapWidget: 'https://yandex.ru/map-widget/v1/?ll=39.083524%2C44.997859&z=16&pt=39.083524,44.997859,pm2rdm',
@@ -26,7 +26,7 @@ export const SITE = {
   // Яндекс.Метрика (тот же счётчик, что на старом сайте). Загружается после согласия в cookie-баннере.
   metrika: 106629435,
   // Заявки уходят в «Приёмную» агентства (feedback.nuts-agency.ru, клиент «академиявопреки.рф»),
-  // она пересылает их с no-reply@nuts-agency.ru на почту академии (vopreki.academy@mail.ru).
+  // она пересылает их с no-reply@nuts-agency.ru на почту академии (vopreki.academy@gmail.com).
   // Ключ сайта работает только на доменах, перечисленных у сайта в Приёмной: test — для *.devnuts.ru,
   // prod — для боевого домена. Пустой ключ или ошибка отправки — форма предложит WhatsApp с готовым текстом.
   feedback: {
