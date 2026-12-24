@@ -307,14 +307,14 @@ function home() {
   <div class="bearbg">${BEAR}</div>
   <div class="g12">
    <div class="c6 t12">
-     <span class="eyebrow rv" style="color:#fff">Скоро открытие крытого корта</span>
+     <span class="eyebrow rv" style="color:#fff">Крытый тёплый корт открыт</span>
      <h2 class="h h2 rv d1" style="margin-top:20px">Падел<br><span class="outline">растёт</span><br>вместе с вами</h2>
-     <p class="lead rv d2" style="margin-top:22px;max-width:520px">Крытый тёплый корт почти готов: установили кондиционеры, провели электрику, поставили стёкла и свет — осталось уложить газон и повесить сетку. Впереди первый тёплый зимний сезон в «Вопреки».</p>
-     <div class="pad-news rv d2"><a href="${u('news/krytyj-padel-kort/')}"><small>7 декабря</small><b>Новости с крытого корта</b>${AR}</a><a href="${u('news/padel-camp/')}"><small>Новый формат</small><b>VOPREKI PADEL CAMP — однодневные кемпы</b>${AR}</a></div>
+     <p class="lead rv d2" style="margin-top:22px;max-width:520px">Теперь в «Вопреки» три падел-корта: крытый тёплый и два открытых. Играйте круглый год, в дождь и в холод.</p>
+     <div class="pad-news rv d2"><a href="${u('news/krytyj-padel-kort-otkryt/')}"><small>24 декабря</small><b>Крытый корт открыт</b>${AR}</a><a href="${u('news/padel-camp/')}"><small>Новый формат</small><b>VOPREKI PADEL CAMP — однодневные кемпы</b>${AR}</a></div>
      <div class="courts rv d3" aria-hidden="true">
        <div class="court"><span class="num">01</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="ball"></span><span class="lbl"><span>Открыт</span><span class="dot"></span></span></div>
        <div class="court"><span class="num">02</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="ball" style="animation-delay:-1.3s"></span><span class="lbl"><span>Открыт</span><span class="dot"></span></span></div>
-       <div class="court"><span class="roof"></span><span class="num">03</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="lbl"><span>Скоро</span><span class="dot"></span></span></div>
+       <div class="court"><span class="roof"></span><span class="num">03</span><span class="sl" style="top:28%"></span><span class="sl" style="bottom:28%"></span><span class="ln"></span><span class="lbl"><span>Крытый</span><span class="dot"></span></span></div>
      </div>
    </div>
    <div class="c6 t12" style="display:flex;flex-direction:column;justify-content:flex-end">
@@ -322,7 +322,7 @@ function home() {
        <div class="pf rv">${ico('coach')}<div><h3 class="h4t">Лицензированные тренеры</h3><p>Обучались в Москве у специалистов из Испании</p></div></div>
        <div class="pf rv d1">${ico('cannon')}<div><h3 class="h4t">Пушка для мячей</h3><p>Сотни повторений удара за час</p></div></div>
        <div class="pf rv d2">${ico('glass')}<div><h3 class="h4t">Стеклянные стены</h3><p>Игра от стен — уникальная динамика</p></div></div>
-       <div class="pf rv d3">${ico('crane')}<div><h3 class="h4t">Скоро — крытый тёплый корт</h3><p>Достраиваем: игра в любую погоду</p></div></div>
+       <div class="pf rv d3">${ico('crane')}<div><h3 class="h4t">Крытый тёплый корт</h3><p>Уже открыт: игра в любую погоду</p></div></div>
      </div>
      <div class="rv" style="margin-top:28px"><div class="h h4">Турниры каждую неделю</div>${weekStrip()}${nextBox()}</div>
      <div class="row rv" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><button class="btn btn-p" type="button" data-book="Падел">Забронировать корт ${AR}</button><a class="btn btn-o" href="${u('padel/')}">О паделе</a></div>
