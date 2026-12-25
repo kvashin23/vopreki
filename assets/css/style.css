@@ -1,4 +1,10 @@
 /* Академия «Вопреки» — общие стили. Шрифт Phonk и текстура holo лежат в /assets */
+@font-face{font-family:"Golos Text";src:url(../fonts/golos-cyrillic.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";src:url(../fonts/golos-latin.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";src:url(../fonts/golos-rub.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap;unicode-range:U+20BD}
+@font-face{font-family:"Unbounded";src:url(../fonts/unbounded-cyrillic.woff2) format("woff2");font-weight:800 900;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Unbounded";src:url(../fonts/unbounded-latin.woff2) format("woff2");font-weight:800 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Unbounded";src:url(../fonts/unbounded-rub.woff2) format("woff2");font-weight:800 900;font-style:normal;font-display:swap;unicode-range:U+20BD}
 @font-face{font-family:"Phonk";src:url(../fonts/phonk.ttf) format("truetype");font-weight:900;font-style:italic;font-display:swap}
 :root{
   --black:#000;--g1:#0b0c10;--g2:#14161c;--g3:#21242c;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.22);
@@ -682,3 +688,16 @@ div.ct-row{cursor:default}
 .art-vid{max-width:440px;margin-left:auto}
 @media(max-width:1024px){.art-im.art-vid{max-height:none;margin:0 auto}}
 #video .h2{font-size:clamp(28px,3.1vw,48px)}
+
+/* фоновые фото — обычные картинки, чтобы телефон брал лёгкую копию */
+.bg>img{width:100%;height:100%;object-fit:cover}
+
+/* телефон в шапке: номер на широких экранах, иконка — на средних */
+.hdr-l{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:0}
+.hdr-tel{display:none;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .2s}
+.hdr-tel:hover{opacity:.7}
+@media(min-width:1400px){.hdr-tel{display:block}.soc-tel{display:none!important}}
+@media(max-width:1180px){.hdr-l{display:none}}
+.form-field[hidden]{display:none}
+.form-field>label span{font-weight:400}
+.txt-link{text-decoration:underline;text-underline-offset:3px}

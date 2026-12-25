@@ -224,7 +224,7 @@
   const showGalleryImage = () => {
     const source = galleryItems[galleryIndex]?.querySelector('img');
     if (!source) return;
-    $('#gv-image').src = source.currentSrc || source.src;
+    $('#gv-image').src = source.dataset.full || source.currentSrc || source.src;
     $('#gv-image').alt = source.alt;
     $('#gv-count').textContent = `${galleryIndex + 1} / ${galleryItems.length}`;
   };
@@ -360,6 +360,16 @@
     (function (m, e, t, r, i, k, a) { m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date(); k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
     window.ym(metrikaId, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true, ecommerce: 'dataLayer' });
   };
+  // Цели Метрики (тип «JavaScript-событие»): lead, form_open, phone_click, whatsapp_click, telegram_click, email_click
+  const goal = name => { if (window.ym && metrikaId) window.ym(metrikaId, 'reachGoal', name); };
+  document.addEventListener('click', e => {
+    const href = e.target.closest('a[href]')?.href || '';
+    if (href.startsWith('tel:')) goal('phone_click');
+    else if (href.startsWith('mailto:')) goal('email_click');
+    else if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) goal('whatsapp_click');
+    else if (/^https:\/\/t\.me\//.test(href)) goal('telegram_click');
+    if (e.target.closest('[data-book]')) goal('form_open');
+  }, true);
   const choice = store.get();
   if (choice === 'all') loadMetrika();
   else if (!choice && banner) banner.hidden = false;
@@ -371,6 +381,10 @@
   $$('[data-form]').forEach(f => {
     const phone = f.elements.phone, err = $('.err', f), btn = $('button[type=submit]', f);
     mask(phone);
+    // возраст ребёнка спрашиваем только там, где есть детские занятия
+    const age = $('[data-age]', f), kids = ['Помогите выбрать', 'Падел', 'Футбол', 'Большой теннис', 'Плавание', 'Функциональный зал'];
+    const syncAge = () => { age.hidden = !kids.includes(f.elements.dir.value); if (age.hidden) f.elements.age.value = ''; };
+    f.elements.dir.addEventListener('change', syncAge); syncAge();
     f.elements.dir.addEventListener('change', () => {
       f.elements.request.value = '';
       $('[data-request-summary]', f).hidden = true;
@@ -387,14 +401,14 @@
     f.addEventListener('submit', async e => {
       e.preventDefault();
       if (!validate()) return;
-      const data = { dir: f.elements.dir.value, request: f.elements.request.value, name: f.elements.name.value.trim(), phone: phone.value };
+      const data = { dir: f.elements.dir.value, request: f.elements.request.value, name: f.elements.name.value.trim(), phone: phone.value, age: f.elements.age.value.trim() };
       const done = () => {
         f.classList.add('sent'); f.reset(); f.elements.dir.dispatchEvent(new Event('change'));
-        if (window.ym && metrikaId) window.ym(metrikaId, 'reachGoal', 'lead');
+        goal('lead');
       };
       // боты заполняют скрытое поле — делаем вид, что всё отправилось
       if (f.elements.company_website.value) return done();
-      const message = [`Направление: ${data.dir}`, data.request && `Запрос: ${data.request}`, `Имя: ${data.name}`, `Телефон: ${data.phone}`].filter(Boolean).join('\n');
+      const message = [`Направление: ${data.dir}`, data.request && `Запрос: ${data.request}`, `Имя: ${data.name}`, `Телефон: ${data.phone}`, data.age && `Возраст ребёнка: ${data.age}`].filter(Boolean).join('\n');
       // Ключ Приёмной: на тестовых адресах *.devnuts.ru — test, на боевом домене — prod
       const key = /(^|\.)devnuts\.ru$|^localhost$|^127\./.test(location.hostname) ? f.dataset.keyTest : f.dataset.keyProd;
       const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Отправляем…';
@@ -410,6 +424,7 @@
         body.append('phone', data.phone);
         body.append('direction', data.dir);
         if (data.request) body.append('request', data.request);
+        if (data.age) body.append('child_age', data.age);
         body.append('message', message);
         const r = await fetch(f.dataset.api, { method: 'POST', body, signal: AbortSignal.timeout(15000) });
         const answer = await r.json().catch(() => ({}));

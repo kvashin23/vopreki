@@ -9,6 +9,7 @@ import adsConsentDoc from './legal/ads-consent.js';
 import { PHOTO_GALLERIES } from './gallery-data.js';
 import { BLOG } from './blog.js';
 import { LANDINGS } from './landings.js';
+import { WEBP } from './webp-data.js';
 const LEGAL_HTML = { privacy: privacyDoc, consent: consentDoc, 'ads-consent': adsConsentDoc };
 
 /* ---------- константы и помощники ---------- */
@@ -30,6 +31,7 @@ const LOGO = '<svg role="img" aria-label="Вопреки" xmlns="http://www.w3.o
 const TG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14l8.5-7.7c.4-.3-.1-.5-.6-.2L7.9 13.1"/></svg>';
 const WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
 
+const PH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
 const ico = (k, extra = '') => `<span class="ico"${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg></span>`;
 const chip = ([d, t]) => `<span class="chip">${d ? '<span class="dot"></span>' : ''}${t}</span>`;
 // --n: ширина строки в символах для подгонки; длинные слова с широкими буквами (Ф, Щ, Ы) получают запас
@@ -86,6 +88,32 @@ const typo = html => html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/sty
     .replace(/ +(—|–)/g, ' $1'))
   .join('');
 
+/* ---------- фото: WebP нужного размера вместо оригинала (копии делает tools/webp.mjs) ---------- */
+const SIZES = [ // ширина картинки на экране: телефон, планшет, компьютер
+  [/photo-item|gal-item/, '(max-width:640px) 50vw, (max-width:900px) 34vw, 26vw'],
+  [/class="co /, '(max-width:640px) 100vw, (max-width:1024px) 50vw, 26vw'],
+  [/class="im"/, '(max-width:640px) 100vw, (max-width:1024px) 50vw, 34vw'],
+  [/class="cm-im"/, '(max-width:900px) 100vw, 480px'],
+];
+const picture = (src, attrs, sizes) => {
+  const key = decodeURI(src.slice(src.indexOf(SITE.uploads) + SITE.uploads.length)), widths = WEBP[key];
+  if (!widths) return `<img src="${src}"${attrs}>`;
+  const file = w => `${R}assets/img/webp/${encodeURI(key.replace(/\.\w+$/, ''))}-${w}.webp`;
+  return `<img src="${file(widths[Math.min(1, widths.length - 1)])}" srcset="${widths.map(w => `${file(w)} ${w}w`).join(', ')}" sizes="${sizes}"${attrs}>`;
+};
+const photos = html => {
+  let first = true;
+  return html
+    .replace(/<div class="bg" style="background-image:url\('([^']+)'\)(?:;background-position:([^"]+))?"><\/div>/g, (_, src, pos) => {
+      const load = first ? ' fetchpriority="high"' : ' loading="lazy"'; first = false;
+      return `<div class="bg">${picture(src, ` alt=""${load}${pos && pos !== 'center' ? ` style="object-position:${pos}"` : ''}`, '(max-width:760px) 125vw, 100vw')}</div>`;
+    })
+    .replace(/(<(?:button|div)[^>]*>)?((?:<span class="co-more">[^<]*<\/span>)?)<img src="([^"]*assets\/img\/uploads\/[^"]+)"([^>]*)>/g, (_, open = '', mid, src, attrs) => {
+      const sizes = SIZES.find(([re]) => re.test(open))?.[1] || '(max-width:900px) 100vw, 50vw';
+      return open + mid + picture(src, (/data-gallery-item/.test(open) ? ` data-full="${src}"` : '') + attrs, sizes);
+    });
+};
+
 /* ---------- каркас страницы ---------- */
 function layout({ path, depth, title, description, image, active = '', body, htmlClass = '', ld = [], crumbs = null, ogType = 'website', published = '' }) {
   at(depth);
@@ -99,7 +127,7 @@ function layout({ path, depth, title, description, image, active = '', body, htm
   const graph = [orgLd(), ...(crumbs ? [crumbsLd(crumbs)] : []), ...ld];
   const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 
-  return typo(`<!doctype html>
+  return photos(typo(`<!doctype html>
 <html lang="ru"${htmlClass ? ` class="${htmlClass}"` : ''}>
 <head>
 <meta charset="utf-8">
@@ -122,9 +150,9 @@ ${SITE.yandexVerification ? `<meta name="yandex-verification" content="${attr(SI
 <meta name="twitter:image" content="${ogImage}">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="${R}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="${R}assets/img/favicon-120.png" type="image/png" sizes="120x120">
+<link rel="apple-touch-icon" href="${R}assets/img/apple-touch-icon.png">
+<link rel="preload" href="${R}assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${R}assets/fonts/phonk.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="${asset('assets/css/style.css')}">
 <script type="application/ld+json">${jsonld}</script>
@@ -135,11 +163,11 @@ ${SITE.yandexVerification ? `<meta name="yandex-verification" content="${attr(SI
 
 <header class="hdr" id="hdr">
   <div class="wrap">
-    <nav class="nav" aria-label="Направления">${navL}</nav>
+    <div class="hdr-l"><nav class="nav" aria-label="Направления">${navL}</nav><a class="hdr-tel" href="${SITE.phoneHref}">${SITE.phone}</a></div>
     <a href="${u('')}" class="logo" aria-label="Вопреки — на главную">${LOGO}</a>
     <div class="hdr-r">
       <nav class="nav r" aria-label="Академия">${navR}</nav>
-      <div class="soc"><a href="${SITE.telegram}" target="_blank" rel="noopener" aria-label="Telegram">${TG}</a><a href="${SITE.whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA}</a></div>
+      <div class="soc"><a class="soc-tel" href="${SITE.phoneHref}" aria-label="Позвонить ${SITE.phone}">${PH}</a><a href="${SITE.telegram}" target="_blank" rel="noopener" aria-label="Telegram">${TG}</a><a href="${SITE.whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA}</a></div>
       <button class="btn btn-p" type="button" data-book="${bookDefault}">Записаться</button>
       <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-controls="mnav" aria-expanded="false"><span></span></button>
     </div>
@@ -161,7 +189,7 @@ ${body}
     <div class="g12">
       <div class="c4 t12"><a class="logo" href="${u('')}" style="width:170px" aria-label="Вопреки — на главную">${LOGO}</a><p class="mute" style="margin-top:20px;max-width:320px;font-size:15px">Спортивная академия в Краснодаре: футбол, большой теннис, падел, бассейн и функциональный зал.</p></div>
       <div class="c2 t6"><h5>Направления</h5>${DIRS.map(k => `<a href="${u(k + '/')}">${D[k].name}</a>`).join('')}</div>
-      <div class="c3 t6"><h5>Академия</h5><a href="${u('services/')}">Услуги и аренда</a><a href="${u('')}#champs">Наши чемпионы</a><a href="${u('news/')}">Новости</a><a href="${u('blog/')}">Блог</a><a href="${u('blog/')}">Блог</a><a href="${u('contacts/')}">Контакты</a></div>
+      <div class="c3 t6"><h5>Академия</h5><a href="${u('services/')}">Услуги и аренда</a><a href="${u('')}#champs">Наши чемпионы</a><a href="${u('news/')}">Новости</a><a href="${u('blog/')}">Блог</a><a href="${u('contacts/')}">Контакты</a></div>
       <div class="c3 t12"><h5>Связаться</h5>${SITE.hoursText ? `<span class="ft-hours">${SITE.hoursText}</span>` : ''}<a href="${SITE.phoneHref}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><a href="${SITE.mapLink}" target="_blank" rel="noopener">${SITE.address}</a><a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a><a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram*</a></div>
     </div>
     <div class="legal"><span>© ${new Date().getFullYear()} Спортивная академия «Вопреки». ${SITE.legalName ? `${SITE.legalName}, ИНН ${SITE.inn}, ОГРНИП ${SITE.ogrnip}.` : 'Все права защищены.'}</span><span>${legalLinks}</span></div>
@@ -201,7 +229,7 @@ ${body}
 <script src="${asset('assets/js/main.js')}" data-metrika="${SITE.metrika || ''}" defer></script>
 </body>
 </html>
-`);
+`));
 }
 
 /* ---------- форма записи (одна разметка для модального окна и блока контактов) ---------- */
@@ -217,6 +245,8 @@ function form(btn, id, direction = '') {
       <input class="inp" name="name" id="${id}-name" placeholder="Как к вам обращаться" autocomplete="name" maxlength="100" required></div>
       <div class="form-field"><label for="${id}-phone">Телефон</label>
       <input class="inp" name="phone" id="${id}-phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required></div>
+      <div class="form-field" data-age hidden><label for="${id}-age">Возраст ребёнка <span>(если запись для ребёнка)</span></label>
+      <input class="inp" name="age" id="${id}-age" type="text" inputmode="numeric" placeholder="Например, 6 лет" autocomplete="off" maxlength="20"></div>
       <label class="consent"><input type="checkbox" name="consent" required><span>Даю <a href="${u('consent/')}" target="_blank">согласие на обработку персональных данных</a> в соответствии с <a href="${u('privacy/')}" target="_blank">политикой</a></span></label>
       <p class="err" id="${id}-error" role="alert" hidden></p>
       <button class="btn btn-k" type="submit">${btn} ${AR}</button>
@@ -252,6 +282,13 @@ function contactsSection(withId = true, direction = '') {
 /* ---------- падел: неделя турниров ---------- */
 const T = PADEL_TOURNAMENT_DAYS;
 const weekStrip = () => `<div class="week">${DAYS.map((d, i) => `<div class="wd${T.includes(i) ? ' t' : ''}" data-day="${i}"><b>${d}</b>${T.includes(i) ? 'турнир' : 'аренда'}</div>`).join('')}</div>`;
+// Турниры идут по расписанию, поэтому описываем повтор по дням недели, а не выдуманные даты
+const tournamentLd = () => ({
+  '@type': 'SportsEvent', name: 'Любительские турниры по паделу', sport: 'Падел', description: 'Любительские турниры по паделу в академии «Вопреки»: каждую неделю по вторникам, четвергам и субботам.',
+  url: url('padel/'), image: imgAbs(D.padel.img), organizer: { '@id': ORG_ID() }, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Place', name: SITE.name, address: orgLd().address },
+  eventSchedule: { '@type': 'Schedule', repeatFrequency: 'P1W', byDay: T.map(i => `https://schema.org/${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}`), scheduleTimezone: 'Europe/Moscow' }
+});
 const nextBox = () => `<div class="next" data-next-tournament data-days="${T.join(',')}">${ico('trophy', ' style="background:#000;border:0"')}<div>Турниры каждую неделю — <b>Вт · Чт · Сб</b></div></div>`;
 
 /* =========================================================
@@ -394,13 +431,14 @@ function levels() {
 function coachCard(c, dirName, i) {
   const b = c.bio === false ? null : BIO[c.n];
   const cropStyle = `--coach-zoom:${c.zoom ?? 1.04};--coach-pos:${c.pos ?? '50% 26%'}`;
+  const also = DIRS.filter(k => D[k].name !== dirName && D[k].coaches.some(x => x.n === c.n));
   const photo = c.ph ? `<div class="ph">${BEAR}</div>` : `<img src="${img(c.i)}" alt="${attr(c.n)}" loading="lazy">`;
   const modalPhoto = c.i || b?.i;
   const [first, ...last] = c.n.split(' ');
   const bio = `<div class="cm-im" style="${cropStyle}">${modalPhoto ? `<img src="${img(modalPhoto)}" alt="${attr(c.n)}">` : `<div class="ph">${BEAR}</div>`}</div>
 <div class="cm-scroll">
  <div class="cm-role">${c.r} · ${dirName}</div>
- <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}
+ <h3 class="h cm-h">${first}<br><span class="gtext">${last.join(' ')}</span></h3>${b ? `<div><span class="chip"><span class="dot"></span>${b.x}</span></div>` : ''}${c.note ? `<div class="cm-s"><h4 class="cm-t">${dirName}</h4><p>${c.note}</p></div>` : ''}${also.length ? `<div class="cm-s"><h4 class="cm-t">Также тренирует</h4><p>${also.map(k => `<a class="txt-link" href="${u(k + '/')}#coaches">${D[k].name}</a>`).join(', ')}</p></div>` : ''}
 ${b ? b.s.map(([h, ps]) => `<div class="cm-s"><h4 class="cm-t">${h}</h4>${ps.map(p => `<p>${p}</p>`).join('')}</div>`).join('') : ''}
  <button class="btn btn-p" type="button" data-book="${attr(dirName)}" data-request="Тренер: ${attr(c.n)}">Записаться к тренеру ${AR}</button>
 </div>`;
@@ -466,7 +504,7 @@ ${contactsSection(true, k === 'tennis' ? 'Большой теннис' : d.name)
     path: `${k}/index.html`, depth: 1, active: k, htmlClass: 'has-subnav',
     title: `${titles[k]} | Вопреки`, description: strip(d.lead), image: d.img, body,
     crumbs: [[d.name, `${k}/`]],
-    ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd, ...(d.video ? [videoLd(d.video, d.video.text.join(' '))] : []), ...faqLd(FAQ[k])]
+    ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd, ...(d.video ? [videoLd(d.video, d.video.text.join(' '))] : []), ...(k === 'padel' ? [tournamentLd()] : []), ...faqLd(FAQ[k])]
   });
 }
 
@@ -487,7 +525,7 @@ function servicesPage() {
    ${x.f ? `<div class="sv-f">${x.f.map(t => `<span class="chip">${t}</span>`).join('')}</div>` : ''}
    ${x.g.map(([h, rows]) => `<div class="sv-g"><h3 class="sv-t">${h}</h3><ul>${rows.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul></div>`).join('')}
    ${x.n ? `<small class="mute">${x.n}</small>` : ''}
-   <div class="sv-b"><button class="btn btn-p btn-sm" type="button" data-book="${x.l ? D[x.l].name : x.id === 'table' ? 'Настольный теннис' : x.t}" data-request="${attr(x.t)}">${['massage', 'tape'].includes(x.id) ? 'Записаться' : x.g.length ? 'Узнать свободное время' : 'Связаться'} ${AR}</button>${x.l ? `<a class="btn btn-o btn-sm" href="${u(x.l + '/')}">О направлении</a>` : ''}</div>
+   <div class="sv-b"><button class="btn btn-p btn-sm" type="button" data-book="${x.l ? D[x.l].name : x.id === 'table' ? 'Настольный теннис' : x.t}" data-request="${attr(x.t)}">${['massage', 'tape'].includes(x.id) ? 'Записаться' : x.g.length ? 'Узнать свободное время' : 'Связаться'} ${AR}</button>${x.l ? `<a class="btn btn-o btn-sm" href="${u(x.l + '/')}">О направлении</a>` : ''}${LANDINGS.filter(l => l.dir === x.l && l.book.startsWith('Аренда')).map(l => `<a class="btn btn-o btn-sm" href="${u(l.slug + '/')}">Подробнее об аренде</a>`).join('')}</div>
   </div>
  </article>`).join('')}</div></div></section>` + contactsSection();
   return layout({
@@ -529,6 +567,7 @@ const videoSection = v => v ? `<section class="sec" id="video" style="padding-to
  <div class="c7 t12"><div class="vid rv d1">${videoTag(v)}</div></div>
 </div></div></section>` : '';
 
+const newsDir = n => ({ 'Падел': 'padel', 'Футбол': 'football', 'Теннис': 'tennis', 'Плавание': 'swim' })[n.cat];
 function newsItem(n) {
   at(2);
   const others = NEWS.filter(x => x !== n);
@@ -540,7 +579,7 @@ function newsItem(n) {
    <div class="meta" style="display:flex;gap:10px;align-items:center;margin-bottom:22px"><span class="chip">${n.cat}</span><time class="mute" datetime="${n.date.split('.').reverse().join('-')}">${n.date}</time></div>
    <h1 class="art-h">${n.title}</h1>
    <div class="art-b">${n.text.map(p => `<p>${p}</p>`).join('')}</div>
-   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:36px"><a class="btn btn-o" href="${u('news/')}">${AL} Все новости</a><button class="btn btn-p" type="button" data-book="${n.cat === 'Теннис' ? 'Большой теннис' : n.cat}">Записаться ${AR}</button></div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:36px"><a class="btn btn-o" href="${u('news/')}">${AL} Все новости</a>${newsDir(n) ? `<a class="btn btn-o" href="${u(newsDir(n) + '/')}">О направлении «${D[newsDir(n)].name}»</a>` : ''}<button class="btn btn-p" type="button" data-book="${n.cat === 'Теннис' ? 'Большой теннис' : n.cat}">Записаться ${AR}</button></div>
   </div>
   <div class="c5 t12"><div class="art-im${n.video ? ' art-vid' : ''}">${n.video ? videoTag(n.video) : `<img src="${img(n.img)}" alt="${attr(n.title)}">`}</div></div>
  </div>
@@ -573,6 +612,13 @@ function contactsPage() {
 /* ---------- посадочные страницы под запросы ---------- */
 const landingCard = l => `<a class="nw rv" href="${u(l.slug + '/')}"><div class="im"><img src="${img(l.img)}" alt="" loading="lazy"></div><div class="meta"><span class="chip">${D[l.dir].name}</span></div><h3 class="nw-t">${l.seoTitle}</h3><p class="mute" style="font-size:14px">${l.lead}</p></a>`;
 
+// три карточки: сначала страницы и статьи того же направления, потом остальные статьи
+const related = (dir, self) => [
+  ...LANDINGS.filter(l => l.dir === dir && l !== self).map(l => landingCard(l)),
+  ...BLOG.filter(b => b.dir === dir && b !== self).map(b => blogCard(b)),
+  ...BLOG.filter(b => b.dir !== dir && b !== self).map(b => blogCard(b)),
+].slice(0, 3);
+
 function landingPage(l) {
   at(1);
   const d = D[l.dir];
@@ -589,6 +635,8 @@ function landingPage(l) {
  <div class="pcards">${prices.map((p, i) => `<div class="pc${p.hl ? ' hl' : ''} rv d${i % 3}"><div><h3 class="h4t">${p.t}</h3></div><div class="sub">${p.s}</div><ul>${p.l.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>${p.n ? `<small class="mute">${p.n}</small>` : ''}<button class="btn btn-o btn-sm" type="button" data-book="${attr(l.book)}" data-request="${attr(p.t)}">${p.action || 'Записаться'} ${AR}</button></div>`).join('')}</div>
 </div></section>
 ${faqSection(l.faq)}
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h h2">Полезно знать</h2></div>
+ <div class="news">${related(l.dir, l).join('')}</div></div></section>
 ${contactsSection(true, l.book)}`;
   const offers = prices.flatMap(p => p.l.map(([a, b]) => offerLd(`${p.t}: ${a}`, b)));
   return layout({
@@ -658,7 +706,6 @@ function blogPage() {
 function blogItem(b) {
   at(2);
   const d = D[b.dir];
-  const others = BLOG.filter(x => x !== b).slice(0, 3);
   const body = `
 <article class="art blog-art"><div class="wrap">
  <nav class="crumbs" aria-label="Хлебные крошки"><a href="${u('')}">Главная</a> / <a href="${u('blog/')}">Блог</a> / ${b.cat}</nav>
@@ -675,7 +722,7 @@ function blogItem(b) {
  </div>
 </div></article>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h h2">Читайте также</h2></div>
- <div class="news">${others.map(x => blogCard(x)).join('')}</div></div></section>` + contactsSection(true, b.dir === 'tennis' ? 'Большой теннис' : b.dir === 'gym' ? 'Помогите выбрать' : d.name);
+ <div class="news">${related(b.dir, b).join('')}</div></div></section>` + contactsSection(true, b.dir === 'tennis' ? 'Большой теннис' : b.dir === 'gym' ? 'Помогите выбрать' : d.name);
   return layout({
     path: `blog/${b.slug}/index.html`, depth: 2, active: 'blog', title: `${b.seoTitle} | Вопреки`, description: b.description,
     image: b.img, body, ogType: 'article', published: b.date, crumbs: [['Блог', 'blog/'], [b.title, `blog/${b.slug}/`]],

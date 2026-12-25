@@ -38,6 +38,6 @@ test('direction galleries follow coaches and include every supplied photo once',
 
 test('tennis uses the supplied Lada photo in both coach card and dialog', () => {
   const html = output.find(p => p.path === 'tennis/index.html').html;
-  assert.equal((html.match(/2026\/11\/tennis\/coach-lada\.jpg/g) || []).length, 2);
+  assert.equal((html.match(/<img src="[^"]*2026\/11\/tennis\/coach-lada-\d+\.webp/g) || []).length, 2);
   assert.equal(D.padel.coaches.find(c => c.n === 'Лада Пилипенко').i, '2026/10/padel/lada-card.jpg');
 });
