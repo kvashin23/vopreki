@@ -438,6 +438,7 @@ function directionPage(k) {
  <div class="padv">${d.adv.map(([ic, t, p, hot], i) => `<div class="adv-i${hot && k === 'padel' ? ' hot' : ''} rv d${i % 4}">${ico(ic)}<div><h3 class="h4t">${t}</h3><p>${p}</p></div></div>`).join('')}</div>
  ${PHOTO_GALLERIES[k]?.length ? '' : `<div class="gal" style="margin-top:var(--gap)" aria-label="Фотогалерея: ${d.name}">${d.gal.map((g, i) => `<button class="gal-item rv" type="button" data-gallery-item="${i}" aria-label="Открыть фото ${i + 1} из ${d.gal.length}"><img src="${img(g)}" alt="${d.name} в академии «Вопреки» — фото ${i + 1}" loading="lazy"></button>`).join('')}</div>`}
 </div></section>
+${videoSection(d.video)}
 ${d.levels ? levels().replace('<section class="sec"', '<section class="sec" id="levels"') : ''}
 <section class="sec" id="sched" style="background:var(--g1)"><div class="wrap">
  ${secHead(k === 'padel' ? 'Неделя на кортах' : 'Неделя тренировок', 'Расписание', k === 'padel' ? `<div class="rv" style="min-width:min(100%,360px)">${nextBox()}</div>` : '')}
@@ -465,7 +466,7 @@ ${contactsSection(true, k === 'tennis' ? 'Большой теннис' : d.name)
     path: `${k}/index.html`, depth: 1, active: k, htmlClass: 'has-subnav',
     title: `${titles[k]} | Вопреки`, description: strip(d.lead), image: d.img, body,
     crumbs: [[d.name, `${k}/`]],
-    ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd, ...faqLd(FAQ[k])]
+    ld: [serviceLd(titles[k], `${d.lead} ${d.about}`, offers, { serviceType: d.name, image: imgAbs(d.img), url: url(`${k}/`) }), ...coachesLd, ...(d.video ? [videoLd(d.video, d.video.text.join(' '))] : []), ...faqLd(FAQ[k])]
   });
 }
 
@@ -520,6 +521,14 @@ function newsPage() {
   });
 }
 
+/* ---------- видео ---------- */
+const videoTag = v => `<video controls playsinline preload="none" width="${v.w}" height="${v.h}" poster="${img(v.poster)}" aria-label="${attr(v.title)}"><source src="${u(v.src)}" type="video/mp4"></video>`;
+const videoLd = (v, description) => ({ '@type': 'VideoObject', name: v.title, description, thumbnailUrl: [imgAbs(v.poster)], uploadDate: `${v.date}T12:00:00+03:00`, duration: `PT${v.sec}S`, contentUrl: url(v.src) });
+const videoSection = v => v ? `<section class="sec" id="video" style="padding-top:0"><div class="wrap"><div class="g12" style="align-items:center">
+ <div class="c5 t12">${secHead('Видео', `${v.h2[0]}<br><span class="gtext">${v.h2[1]}</span>`)}<div class="vid-txt rv d2">${v.text.map(p => `<p>${p}</p>`).join('')}</div></div>
+ <div class="c7 t12"><div class="vid rv d1">${videoTag(v)}</div></div>
+</div></div></section>` : '';
+
 function newsItem(n) {
   at(2);
   const others = NEWS.filter(x => x !== n);
@@ -533,7 +542,7 @@ function newsItem(n) {
    <div class="art-b">${n.text.map(p => `<p>${p}</p>`).join('')}</div>
    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:36px"><a class="btn btn-o" href="${u('news/')}">${AL} Все новости</a><button class="btn btn-p" type="button" data-book="${n.cat === 'Теннис' ? 'Большой теннис' : n.cat}">Записаться ${AR}</button></div>
   </div>
-  <div class="c5 t12"><div class="art-im"><img src="${img(n.img)}" alt="${attr(n.title)}"></div></div>
+  <div class="c5 t12"><div class="art-im${n.video ? ' art-vid' : ''}">${n.video ? videoTag(n.video) : `<img src="${img(n.img)}" alt="${attr(n.title)}">`}</div></div>
  </div>
 </div></article>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h h2">Другие новости</h2></div>
@@ -546,7 +555,7 @@ function newsItem(n) {
     description: desc, image: n.img, body, ogType: 'article', published: iso,
     crumbs: [['Новости', 'news/'], [n.title, `news/${n.slug}/`]],
     ld: [{ '@type': 'NewsArticle', headline: n.title, description: desc, image: [imgAbs(n.img)], datePublished: iso, dateModified: iso,
-      author: { '@id': ORG_ID() }, publisher: { '@id': ORG_ID() }, mainEntityOfPage: url(`news/${n.slug}/`), articleSection: n.cat, inLanguage: 'ru-RU' }]
+      author: { '@id': ORG_ID() }, publisher: { '@id': ORG_ID() }, mainEntityOfPage: url(`news/${n.slug}/`), articleSection: n.cat, inLanguage: 'ru-RU' }, ...(n.video ? [videoLd(n.video, desc)] : [])]
   });
 }
 
