@@ -55,7 +55,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1
 
 ## Форма записи
 
-Заявки уходят в «Приёмную» агентства (https://feedback.nuts-agency.ru, клиент «академиявопреки.рф»), она пересылает их с no-reply@nuts-agency.ru на vopreki.academy@gmail.com. Ключи сайтов — `SITE.feedback.test` (для *.devnuts.ru) и `SITE.feedback.prod` (боевой домен) в `src/data.js`; ключ работает только на доменах, указанных у сайта в Приёмной. Без ключа или при ошибке форма предлагает отправить заявку в WhatsApp с готовым текстом. При успешной отправке в Метрику уходит цель `lead`.
+Заявки уходят в «Приёмную» агентства (https://feedback.nuts-agency.ru, клиент «академиявопреки.рф»), она пересылает их с no-reply@nuts-agency.ru на vopreki.academy@gmail.com. Ключи сайтов — `SITE.feedback.test` (для *.devnuts.ru) и `SITE.feedback.prod` (боевой домен) в `src/data.js`; ключ работает только на доменах, указанных у сайта в Приёмной. Без ключа или при ошибке форма предлагает отправить заявку в WhatsApp с готовым текстом. Заявки, где в направлении или запросе есть «падел», идут в форму Приёмной `padel`: копия на почту плюс Telegram Вячеславу через бота @vopreki_message_bot (репозиторий `dk/vopreki-bot`). При успешной отправке в Метрику уходит цель `lead`.
 
 ## Публикация
 

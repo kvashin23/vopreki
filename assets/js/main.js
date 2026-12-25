@@ -402,7 +402,8 @@
         if (!f.dataset.api || !key) throw new Error('не задан ключ Приёмной');
         const body = new FormData();
         body.append('site', key);
-        body.append('form', f.dataset.formKey || 'main');
+        // заявки по паделу — отдельная форма Приёмной: копия уходит тренеру в Telegram
+        body.append('form', /падел/i.test(`${data.dir} ${data.request}`) ? f.dataset.formPadel : f.dataset.formKey);
         body.append('page', location.href);
         body.append('company_website', '');
         body.append('name', data.name);

@@ -32,6 +32,7 @@ export const SITE = {
   feedback: {
     api: 'https://feedback.nuts-agency.ru/api/submit/',
     form: 'main',
+    formPadel: 'padel', // падел: почта + Telegram тренеру (мост dk/vopreki-bot)
     test: 'pk_D0lckMHcipppwN6X',
     prod: 'pk_VrN4cwmYQw0YbVo2',
   },

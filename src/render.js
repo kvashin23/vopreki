@@ -207,7 +207,7 @@ ${body}
 /* ---------- форма записи (одна разметка для модального окна и блока контактов) ---------- */
 function form(btn, id, direction = '') {
   const fb = SITE.feedback || {};
-  return `<form class="form" data-form data-api="${attr(fb.api || '')}" data-form-key="${attr(fb.form || 'main')}" data-key-test="${attr(fb.test || '')}" data-key-prod="${attr(fb.prod || '')}" data-wa="${attr(SITE.whatsapp)}" novalidate>
+  return `<form class="form" data-form data-api="${attr(fb.api || '')}" data-form-key="${attr(fb.form || 'main')}" data-form-padel="${attr(fb.formPadel || fb.form || 'main')}" data-key-test="${attr(fb.test || '')}" data-key-prod="${attr(fb.prod || '')}" data-wa="${attr(SITE.whatsapp)}" novalidate>
       <input type="hidden" name="request">
       <input class="hp" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="form-context" data-request-summary hidden></p>
